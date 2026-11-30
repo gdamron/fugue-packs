@@ -1,8 +1,8 @@
 //! Every `fugue.starter.*` pack is a piece a person can ask for and play at
 //! once: its invention loads in the pinned core with its instruments taken
-//! from this repository's packs, and it sounds, with headroom. A starter
-//! whose description names controls to show names ones the piece has, on
-//! modules it gives plain names.
+//! from this repository's packs, and it sounds, with headroom. Every starter
+//! but the Bach arrangement names three controls to show in its description:
+//! ones the piece has, on modules it gives plain names.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -18,6 +18,8 @@ const SR: u32 = 48_000;
 const CONTROLS: &str = "Controls to show: ";
 /// A piece's own one-line description is read on screen beside its title.
 const MAX_DESCRIPTION: usize = 140;
+/// The Bach arrangement, the one starter whose description names no controls.
+const BACH: &str = "fugue.starter.bwv772";
 
 fn packs() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packs")
@@ -97,7 +99,7 @@ fn every_starter_loads_and_plays_with_headroom() {
             }
         }
         // Under the ceiling a safety limiter holds, so leaning on one fails.
-        assert!((0.1..0.6).contains(&peak), "{name} peaks at {peak}");
+        assert!((0.25..0.6).contains(&peak), "{name} peaks at {peak}");
     }
 }
 
@@ -121,14 +123,13 @@ fn a_starter_that_does_not_load_is_refused_by_name() {
 
 #[test]
 fn the_controls_a_description_names_are_plainly_named_in_the_piece() {
-    let mut naming = 0;
     for pack in starters() {
         let manifest = parse_path(pack.join("fugue.pkg.json")).unwrap();
         let summary = manifest.description.unwrap_or_default();
         let Some((_, list)) = summary.split_once(CONTROLS) else {
+            assert_eq!(manifest.id, BACH, "names no controls to show");
             continue;
         };
-        naming += 1;
         let text = fs::read_to_string(entry(&pack)).unwrap();
         let document: serde_json::Value = serde_json::from_str(&text).unwrap();
         assert!(document["title"].is_string(), "{}: no title", manifest.id);
@@ -158,5 +159,4 @@ fn the_controls_a_description_names_are_plainly_named_in_the_piece() {
             assert!(named, "{}: {module} has no name", manifest.id);
         }
     }
-    assert!(naming > 0, "no starter names controls to show");
 }
