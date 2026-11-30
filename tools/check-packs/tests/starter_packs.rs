@@ -13,6 +13,8 @@ use fugue::{Invention, RenderEngine};
 use tempfile::TempDir;
 
 const SR: u32 = 48_000;
+/// How long each starter is rendered for.
+const SECONDS: usize = 90;
 /// What a description opens its list of controls with: `module.key (what
 /// it does)`, comma-separated.
 const CONTROLS: &str = "Controls to show: ";
@@ -80,27 +82,36 @@ fn entry(pack: &Path) -> PathBuf {
 fn every_starter_loads_and_plays_with_headroom() {
     let starters = starters();
     assert!(starters.len() > 1, "found only {starters:?}");
-    for pack in starters {
-        let name = pack.file_name().unwrap().to_string_lossy().into_owned();
-        let mut engine = load(&entry(&pack)).unwrap_or_else(|e| panic!("{name}: {e}"));
-        let mut second = vec![0.0f32; 2 * SR as usize];
-        let mut peak = 0.0f32;
-        for at in 0..10 {
-            engine.render_interleaved(&mut second).expect("renders");
-            assert!(second.iter().all(|s| s.is_finite()), "{name}: not finite");
-            peak = second.iter().fold(peak, |peak, s| peak.max(s.abs()));
-            for side in 0..2 {
-                let power: f32 = second.iter().skip(side).step_by(2).map(|s| s * s).sum();
-                let rms = (power / SR as f32).sqrt();
-                assert!(
-                    at < 5 || rms > 0.003,
-                    "{name}: side {side} is silent in second {at}"
-                );
-            }
+    // Side by side, since a slow sweep or an echo takes the whole render to
+    // show itself. A piece that fails panics its thread, and so the test.
+    std::thread::scope(|scope| {
+        for pack in &starters {
+            scope.spawn(move || plays_with_headroom(pack));
         }
-        // Under the ceiling a safety limiter holds, so leaning on one fails.
-        assert!((0.25..0.6).contains(&peak), "{name} peaks at {peak}");
+    });
+}
+
+fn plays_with_headroom(pack: &Path) {
+    let name = pack.file_name().unwrap().to_string_lossy().into_owned();
+    let mut engine = load(&entry(pack)).unwrap_or_else(|e| panic!("{name}: {e}"));
+    let mut second = vec![0.0f32; 2 * SR as usize];
+    let mut peak = 0.0f32;
+    for at in 0..SECONDS {
+        engine.render_interleaved(&mut second).expect("renders");
+        assert!(second.iter().all(|s| s.is_finite()), "{name}: not finite");
+        peak = second.iter().fold(peak, |peak, s| peak.max(s.abs()));
+        for side in 0..2 {
+            let power: f32 = second.iter().skip(side).step_by(2).map(|s| s * s).sum();
+            let rms = (power / SR as f32).sqrt();
+            assert!(
+                at < 5 || rms > 0.003,
+                "{name}: side {side} is silent in second {at}"
+            );
+        }
     }
+    // From -12 dBFS up to under the ceiling a safety limiter holds, so
+    // leaning on one fails.
+    assert!((0.25..0.6).contains(&peak), "{name} peaks at {peak}");
 }
 
 #[test]
