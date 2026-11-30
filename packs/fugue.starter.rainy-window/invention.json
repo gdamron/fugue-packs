@@ -13,7 +13,7 @@
     { "id": "rain_drift", "type": "lfo", "config": { "rate": 0.02, "waveform": "sine" } },
     { "id": "drops", "type": "chance", "name": "Bells", "config": { "mode": "independent", "bias": 0.3, "jitter": 0.6 } },
     { "id": "bell_notes", "type": "melody", "config": { "root_note": 64, "degrees": [0, 3, 5, 7, 10, 12, 15], "note_weights": [3, 2, 1, 3, 1, 2, 1] } },
-    { "id": "bell", "type": "soft_bell", "config": { "release": 4.0, "brightness": 1200.0 } },
+    { "id": "bell", "type": "soft_bell", "config": { "release": 4.0, "brightness": 500.0 } },
     {
       "id": "hum_notes",
       "type": "step_sequencer",
@@ -22,7 +22,7 @@
     { "id": "hum", "type": "warm_pad", "name": "Warm hum", "config": { "attack": 2.5, "release": 6.0, "motion": 0.05 } },
     { "id": "hum_tone", "type": "filter", "config": { "filter_type": "lowpass", "cutoff": 600.0 } },
     { "id": "room", "type": "reverb", "name": "Room", "config": { "room_size": 0.85, "decay": 0.8, "damping": 0.6, "wet": 0.5, "dry": 0.8 } },
-    { "id": "mix", "type": "mixer", "config": { "channel_count": 4, "levels": [0.35, 0.35, 0.3, 0.9], "pans": [-1.0, 1.0, 0.0, 0.0], "master": 1.0 } },
+    { "id": "mix", "type": "mixer", "config": { "channel_count": 4, "levels": [0.28, 0.28, 0.3, 0.9], "pans": [-1.0, 1.0, 0.0, 0.0], "master": 1.0 } },
     { "id": "safety", "type": "limiter", "config": { "ceiling": -3.0 } },
     { "id": "out", "type": "dac" }
   ],

@@ -10,7 +10,7 @@
     { "id": "pace", "type": "clock", "name": "Pace", "config": { "bpm": 66.0, "beats_per_bar": 4 } },
     { "id": "sparkle", "type": "chance", "name": "Bell notes", "config": { "mode": "independent", "bias": 0.3, "repetition": 0.5, "loop_length": 8 } },
     { "id": "tune", "type": "melody", "config": { "root_note": 67, "degrees": [0, 2, 4, 7, 9, 12, 14, 16], "note_weights": [3, 1, 2, 3, 2, 2, 1, 1] } },
-    { "id": "bells", "type": "soft_bell", "name": "Bells", "config": { "release": 3.0, "brightness": 1800.0 } },
+    { "id": "bells", "type": "soft_bell", "name": "Bells", "config": { "release": 3.0, "brightness": 700.0 } },
     {
       "id": "low_notes",
       "type": "step_sequencer",
@@ -26,7 +26,7 @@
     { "id": "light", "type": "filter", "name": "Sunlight", "config": { "filter_type": "lowpass", "cutoff": 900.0, "cutoff_mod_depth": 500.0 } },
     { "id": "dawn", "type": "lfo", "config": { "rate": 0.004, "phase": 0.75, "waveform": "sine" } },
     { "id": "room", "type": "reverb", "name": "Room", "config": { "room_size": 0.8, "decay": 0.7, "damping": 0.5, "wet": 0.4, "dry": 0.8 } },
-    { "id": "mix", "type": "mixer", "config": { "channel_count": 3, "levels": [0.4, 0.4, 0.25], "pans": [-1.0, 1.0, 0.0], "master": 0.9 } },
+    { "id": "mix", "type": "mixer", "config": { "channel_count": 3, "levels": [0.3, 0.3, 0.25], "pans": [-1.0, 1.0, 0.0], "master": 0.8 } },
     { "id": "safety", "type": "limiter", "config": { "ceiling": -3.0 } },
     { "id": "out", "type": "dac" }
   ],
