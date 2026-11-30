@@ -1,0 +1,23 @@
+{
+  "id": "fugue.starter.morning-light",
+  "version": "2026.11.0",
+  "kind": "invention",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Grant Damron"
+    }
+  ],
+  "description": "Gentle, bright music for waking up or a slow morning with coffee: glowing chords that brighten like a sunrise, with a few bell notes on top that are never quite the same twice. Controls to show: pace.bpm (how fast it moves), sparkle.bias (how many bell notes), light.cutoff (how bright the glow is).",
+  "targets": [
+    "external-agent",
+    "in-graph-agent"
+  ],
+  "deps": [
+    "fugue.instruments.vibraphone@=2026.10.2",
+    "fugue.instruments.pad@=2026.10.3"
+  ],
+  "entry": {
+    "invention": "invention.json"
+  }
+}

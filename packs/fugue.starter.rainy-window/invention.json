@@ -1,0 +1,51 @@
+{
+  "version": "1.0.0",
+  "title": "Rainy Window",
+  "description": "Soft rain, a warm low hum and a few slow bells. Calm music for reading or winding down.",
+  "developments": [
+    { "name": "soft_bell", "ref": { "package": "fugue.instruments.vibraphone", "version": "2026.10.2" } },
+    { "name": "warm_pad", "ref": { "package": "fugue.instruments.pad", "version": "2026.10.3" } }
+  ],
+  "modules": [
+    { "id": "pace", "type": "clock", "name": "Pace", "config": { "bpm": 52.0, "beats_per_bar": 4 } },
+    { "id": "rain", "type": "noise", "name": "Rain", "config": { "level": 0.5 } },
+    { "id": "rain_tone", "type": "filter", "config": { "filter_type": "lowpass", "cutoff": 2600.0, "cutoff_mod_depth": 1100.0 } },
+    { "id": "rain_drift", "type": "lfo", "config": { "rate": 0.02, "waveform": "sine" } },
+    { "id": "drops", "type": "chance", "name": "Bells", "config": { "mode": "independent", "bias": 0.3, "jitter": 0.6 } },
+    { "id": "bell_notes", "type": "melody", "config": { "root_note": 64, "degrees": [0, 3, 5, 7, 10, 12, 15], "note_weights": [3, 2, 1, 3, 1, 2, 1] } },
+    { "id": "bell", "type": "soft_bell", "config": { "release": 4.0, "brightness": 1200.0 } },
+    {
+      "id": "hum_notes",
+      "type": "step_sequencer",
+      "config": { "root_note": 40, "step_count": 8, "gate_length": 1.0, "pattern": [{ "note": 0 }, { "note": null }, { "note": 3 }, { "note": null }, { "note": 10 }, { "note": null }, { "note": 5 }, { "note": null }] }
+    },
+    { "id": "hum", "type": "warm_pad", "name": "Warm hum", "config": { "attack": 2.5, "release": 6.0, "motion": 0.05 } },
+    { "id": "hum_tone", "type": "filter", "config": { "filter_type": "lowpass", "cutoff": 600.0 } },
+    { "id": "room", "type": "reverb", "name": "Room", "config": { "room_size": 0.85, "decay": 0.8, "damping": 0.6, "wet": 0.5, "dry": 0.8 } },
+    { "id": "mix", "type": "mixer", "config": { "channel_count": 4, "levels": [0.35, 0.35, 0.3, 0.9], "pans": [-1.0, 1.0, 0.0, 0.0], "master": 1.0 } },
+    { "id": "safety", "type": "limiter", "config": { "ceiling": -3.0 } },
+    { "id": "out", "type": "dac" }
+  ],
+  "connections": [
+    { "from": "pace", "from_port": "beat", "to": "drops", "to_port": "clock" },
+    { "from": "drops", "from_port": "gate_1", "to": "bell_notes", "to_port": "gate" },
+    { "from": "bell_notes", "from_port": "gate", "to": "bell", "to_port": "gate" },
+    { "from": "bell_notes", "from_port": "frequency", "to": "bell", "to_port": "frequency" },
+    { "from": "bell", "from_port": "audio", "to": "room", "to_port": "audio_left" },
+    { "from": "bell", "from_port": "audio", "to": "room", "to_port": "audio_right" },
+    { "from": "pace", "from_port": "beat_d4", "to": "hum_notes", "to_port": "clock" },
+    { "from": "hum_notes", "from_port": "frequency", "to": "hum", "to_port": "frequency" },
+    { "from": "hum_notes", "from_port": "gate", "to": "hum", "to_port": "gate" },
+    { "from": "hum", "from_port": "audio", "to": "hum_tone", "to_port": "audio" },
+    { "from": "rain", "from_port": "pink", "to": "rain_tone", "to_port": "audio" },
+    { "from": "rain_drift", "from_port": "bipolar", "to": "rain_tone", "to_port": "cutoff_mod" },
+    { "from": "room", "from_port": "audio_left", "to": "mix", "to_port": "audio.0" },
+    { "from": "room", "from_port": "audio_right", "to": "mix", "to_port": "audio.1" },
+    { "from": "hum_tone", "from_port": "audio", "to": "mix", "to_port": "audio.2" },
+    { "from": "rain_tone", "from_port": "audio", "to": "mix", "to_port": "audio.3" },
+    { "from": "mix", "from_port": "audio_left", "to": "safety", "to_port": "audio_left" },
+    { "from": "mix", "from_port": "audio_right", "to": "safety", "to_port": "audio_right" },
+    { "from": "safety", "from_port": "audio_left", "to": "out", "to_port": "audio_left" },
+    { "from": "safety", "from_port": "audio_right", "to": "out", "to_port": "audio_right" }
+  ]
+}

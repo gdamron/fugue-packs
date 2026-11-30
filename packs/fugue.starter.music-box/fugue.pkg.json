@@ -1,0 +1,19 @@
+{
+  "id": "fugue.starter.music-box",
+  "version": "2026.11.0",
+  "kind": "invention",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Grant Damron"
+    }
+  ],
+  "description": "A small, sweet music box tune for bedtime, a lullaby for a baby or child, or a little gift: chiming bells play a short melody with a soft echo, like a wind-up toy. Controls to show: pace.bpm (how fast it turns), bells.brightness (dull to sparkly), bells.damping (how long each note rings).",
+  "targets": [
+    "external-agent",
+    "in-graph-agent"
+  ],
+  "entry": {
+    "invention": "invention.json"
+  }
+}
