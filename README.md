@@ -123,6 +123,15 @@ flanger feeds back through a `gain` that can invert).
 separate attributed asset and its arrangement depends on the exact piano
 package version. Their canonical definitions and license notices live here.
 
+`fugue.starter.rainy-window`, `fugue.starter.focus-loop`,
+`fugue.starter.morning-light` and `fugue.starter.music-box` are original
+starter pieces a person can ask for by mood or activity, small enough for an
+agent to reshape. Each document has a `title`, a one-line `description` and
+a plain `name` on the modules a person plays. Each manifest description
+leads with everyday words and ends with three controls worth showing, as
+`module.key` with what it does. `tools/check-packs/tests/starter_packs.rs`
+loads and renders every `fugue.starter.*` pack.
+
 The CLI release generates a hash-pinned snapshot from a pinned tag of this
 repository at build time and embeds it, so no copy of these definitions lives
 in the host repository. Change package versions when changing content;
