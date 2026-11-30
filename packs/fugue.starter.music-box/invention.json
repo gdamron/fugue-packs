@@ -3,7 +3,7 @@
   "title": "Music Box",
   "description": "A small, sweet tune on chiming bells with a light echo, like a wind-up music box. For bedtime, or as a gift.",
   "modules": [
-    { "id": "pace", "type": "clock", "name": "Speed", "config": { "bpm": 72.0, "beats_per_bar": 3 } },
+    { "id": "pace", "type": "clock", "name": "Pace", "config": { "bpm": 72.0, "beats_per_bar": 3 } },
     {
       "id": "tune",
       "type": "step_sequencer",
