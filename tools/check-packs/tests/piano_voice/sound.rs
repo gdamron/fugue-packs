@@ -87,7 +87,7 @@ fn levels_leave_headroom_and_no_offset() {
 /// Seconds from a held note's loudest 20 ms to its first 20 ms that is
 /// 20 dB quieter.
 fn fall_20_db(x: &[f32]) -> f64 {
-    let windows: Vec<f64> = x.chunks_exact(960).map(rms).collect();
+    let windows: Vec<f64> = x.as_chunks::<960>().0.iter().map(|w| rms(w)).collect();
     let top = (0..windows.len())
         .max_by(|a, b| windows[*a].total_cmp(&windows[*b]))
         .unwrap();

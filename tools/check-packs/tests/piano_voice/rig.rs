@@ -124,5 +124,9 @@ pub fn level_at(x: &[f32], seconds: f64) -> f64 {
 
 /// Largest one-sample change.
 pub fn max_step(x: &[f32]) -> f64 {
-    f64::from(x.windows(2).fold(0.0f32, |m, w| m.max((w[1] - w[0]).abs())))
+    f64::from(
+        x.iter()
+            .zip(&x[1..])
+            .fold(0.0f32, |m, (a, b)| m.max((b - a).abs())),
+    )
 }
