@@ -44,16 +44,16 @@ and play the piece.
 1. Recognize the surface as the surfaces policy says.
 2. Tell the user which route you will use.
 3. Author or change the piece as the authoring policy says. When the
-   `fugue.invention.author` skill is present, hand the authoring to it.
+   `fugue.invention.author` skill is present, hand it the authoring.
 4. Play it through the route for the surface:
    - **Local:** the local tools, `load_invention` or `reload_invention`, then
      `show_view` where the host shows views.
-   - **Shell on the user's machine:** the native install offer: ask first,
-     and on a yes point the user to https://github.com/Ilusiv-media/fyug#install
+   - **Shell on the user's machine:** the native install offer: ask first;
+     on a yes, point the user to https://github.com/Ilusiv-media/fyug#install
      to install it themselves. When the local tools appear, use the local route.
    - **Shell in a cloud session:** an offline render where Fyug is installed,
      `fyug render piece.json --out piece.wav --seconds 60` (or
-     `--to-end` when the piece ends itself), then hand the user the WAV file
+     `--to-end` when the piece ends itself), then hand over the WAV file
      and say it is a recording, not live. Otherwise the preview file below.
    - **Hosted:** the in-chat player, as the player policy says:
      `check_invention`, then `load_invention`, then the player's own tools.
@@ -74,11 +74,11 @@ and play the piece.
 
 ## Stop conditions
 
-Stop, say why, and say what the user can do next. Never move to another
+Stop, say why and what the user can do next. Never move to another
 route without telling the user first.
 
 - **The user declines the install.** Install nothing. They can connect the
-  hosted connector, or install later.
+  surfaces policy's hosted connector, or install later.
 - **The piece uses a module type the player or preview does not support.**
   `load_invention` refuses it by name, and so does the script, writing no
   file. Rework the piece without it. Offer to install Fyug
