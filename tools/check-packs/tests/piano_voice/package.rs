@@ -14,14 +14,11 @@ fn json(path: std::path::PathBuf) -> Value {
 }
 
 fn names(list: &Value) -> Vec<&str> {
-    let mut names: Vec<&str> = list
-        .as_array()
+    list.as_array()
         .expect("a list")
         .iter()
         .map(|item| item["name"].as_str().expect("named"))
-        .collect();
-    names.dedup();
-    names
+        .collect()
 }
 
 /// The voice keeps the bundled voices' ports and exposes only brightness,

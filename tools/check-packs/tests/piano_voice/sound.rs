@@ -6,6 +6,7 @@ use super::rig::*;
 const C2: u8 = 36;
 const C4: u8 = 60;
 const C6: u8 = 84;
+const C7: u8 = 96;
 
 /// Key-up stops the strings: from C2 to C6 a note falls at least 40 dB
 /// within 0.4 s of key-up, without the pedal.
@@ -57,7 +58,8 @@ fn repeated_notes_strike_evenly() {
 #[test]
 fn a_rest_after_a_note_does_not_click() {
     let x = render(&run(&[Some(0), None, None], 1.0), 0.75);
-    let tone = max_step(&x[STEP..2 * STEP]);
+    // The note's steady ring, after the hammer's own transient.
+    let tone = max_step(&x[STEP + STEP / 2..2 * STEP]);
     let rest = max_step(&x[2 * STEP..4 * STEP]);
     assert!(
         rest <= tone,
@@ -80,4 +82,68 @@ fn levels_leave_headroom_and_no_offset() {
     let x = render(&run(&scale, 0.97), 3.0);
     let p = db(peak(&x));
     assert!(p < -3.0, "legato run peaks {p:.1} dBFS");
+}
+
+/// Seconds from a held note's loudest 20 ms to its first 20 ms that is
+/// 20 dB quieter.
+fn fall_20_db(x: &[f32]) -> f64 {
+    let windows: Vec<f64> = x.chunks_exact(960).map(rms).collect();
+    let top = (0..windows.len())
+        .max_by(|a, b| windows[*a].total_cmp(&windows[*b]))
+        .unwrap();
+    let below = windows[top..]
+        .iter()
+        .position(|w| db(*w) <= db(windows[top]) - 20.0)
+        .unwrap_or(windows.len());
+    below as f64 * 0.02
+}
+
+/// Low notes ring long and high notes short.
+#[test]
+fn held_notes_ring_for_their_register() {
+    for (midi, min, max) in [
+        (C2, 2.5, 9.0),
+        (C4, 1.0, 2.5),
+        (C6, 0.0, 0.8),
+        (C7, 0.0, 0.4),
+    ] {
+        let t = fall_20_db(&render(&note(midi, 4.0, None), 3.5));
+        assert!(
+            (min..=max).contains(&t),
+            "MIDI {midi} falls 20 dB in {t:.2} s"
+        );
+    }
+}
+
+/// Cents from `freq` to the strongest frequency within 10 cents of it,
+/// scanned in quarter cents over a Hann-windowed stretch of `x`.
+fn cents_off(x: &[f32], freq: f64) -> f64 {
+    let n = x.len() as f64;
+    let power = |cents: f64| {
+        let w = std::f64::consts::TAU * freq * 2f64.powf(cents / 1200.0) / f64::from(SR);
+        let (mut re, mut im) = (0.0, 0.0);
+        for (i, v) in x.iter().enumerate() {
+            let hann = 0.5 - 0.5 * (std::f64::consts::TAU * i as f64 / n).cos();
+            let v = f64::from(*v) * hann;
+            re += v * (w * i as f64).cos();
+            im += v * (w * i as f64).sin();
+        }
+        re * re + im * im
+    };
+    (-40..=40)
+        .map(|q| f64::from(q) / 4.0)
+        .max_by(|a, b| power(*a).total_cmp(&power(*b)))
+        .unwrap()
+}
+
+/// Fundamentals sit within 5 cents of equal temperament at A 440, from E1
+/// to C7.
+#[test]
+fn notes_are_in_tune() {
+    for midi in [28, 45, C4, 69, C6, C7] {
+        let x = render(&note(midi, 2.0, None), 1.3);
+        let freq = 440.0 * 2f64.powf((f64::from(midi) - 69.0) / 12.0);
+        let off = cents_off(&x[SR as usize * 3 / 10..], freq);
+        assert!(off.abs() <= 5.0, "MIDI {midi} is {off:+.2} cents off");
+    }
 }
