@@ -1,120 +1,76 @@
 {
   "version": "1.0.0",
-  "title": "Piano Voice",
-  "description": "Sawtooth voice with a shared amplitude and filter envelope: bright on attack, warmly decaying \u2014 piano-like struck character without vibrato.",
-  "modules": [
-    {
-      "id": "osc",
-      "type": "oscillator",
-      "config": {
-        "waveform": "sawtooth"
-      }
-    },
-    {
-      "id": "filter",
-      "type": "filter",
-      "config": {
-        "filter_type": "lowpass",
-        "cutoff": 400.0,
-        "resonance": 0.1,
-        "cutoff_mod_depth": 5500.0
-      }
-    },
-    {
-      "id": "sus",
-      "type": "sustain"
-    },
-    {
-      "id": "env",
-      "type": "adsr",
-      "config": {
-        "attack": 0.003,
-        "decay": 1.2,
-        "sustain": 0.0,
-        "release": 2.5
-      }
-    },
-    {
-      "id": "vca",
-      "type": "vca"
-    }
-  ],
-  "connections": [
-    {
-      "from": "osc",
-      "from_port": "audio",
-      "to": "filter",
-      "to_port": "audio"
-    },
-    {
-      "from": "filter",
-      "from_port": "audio",
-      "to": "vca",
-      "to_port": "audio"
-    },
-    {
-      "from": "env",
-      "from_port": "envelope",
-      "to": "vca",
-      "to_port": "level"
-    },
-    {
-      "from": "env",
-      "from_port": "envelope",
-      "to": "filter",
-      "to_port": "cutoff_mod"
-    },
-    {
-      "from": "sus",
-      "from_port": "gate",
-      "to": "env",
-      "to_port": "gate"
-    }
-  ],
+  "title": "Piano",
+  "description": "A struck-string piano. A felt hammer strikes three slightly detuned strings: low notes ring long and high notes short, the tone mellows as a note rings, and letting go of a key drops the dampers onto the strings unless the pedal is down. Brightness tilts the treble, release sets how quickly the dampers stop a note, and level sets the output.",
   "inputs": [
-    {
-      "name": "frequency",
-      "to": "osc",
-      "to_port": "frequency"
-    },
-    {
-      "name": "gate",
-      "to": "sus",
-      "to_port": "gate"
-    },
-    {
-      "name": "pedal",
-      "to": "sus",
-      "to_port": "pedal"
-    }
+    { "name": "frequency", "to": "key", "to_port": "frequency" },
+    { "name": "gate", "to": "key", "to_port": "gate" },
+    { "name": "pedal", "to": "pedal_hold", "to_port": "pedal" }
   ],
   "outputs": [
-    {
-      "name": "audio",
-      "from": "vca",
-      "from_port": "audio"
-    }
+    { "name": "audio", "from": "out", "from_port": "audio" }
   ],
   "controls": [
-    {
-      "name": "decay",
-      "module": "env",
-      "control": "decay"
-    },
-    {
-      "name": "sustain",
-      "module": "env",
-      "control": "sustain"
-    },
-    {
-      "name": "release",
-      "module": "env",
-      "control": "release"
-    },
-    {
-      "name": "brightness_peak",
-      "module": "filter",
-      "control": "cutoff_mod_depth"
-    }
+    { "name": "brightness", "module": "tone", "control": "boost", "range": {"min": -12.0, "max": 6.0} },
+    { "name": "release", "module": "damper", "control": "release", "range": {"min": 0.02, "max": 1.5} },
+    { "name": "level", "module": "out", "control": "level", "range": {"min": 0.0, "max": 1.0} }
+  ],
+  "modules": [
+    { "id": "key", "type": "divisi", "config": {"voice_count": 1} },
+    { "id": "pedal_hold", "type": "sustain", "config": {} },
+    { "id": "hammer_lag", "type": "delay", "config": {"time": 0.001} },
+    { "id": "hammer", "type": "adsr", "config": {"attack": 0.0003, "decay": 0.004, "sustain": 0.0, "release": 0.004} },
+    { "id": "hammer_felt", "type": "filter", "config": {"filter_type": "highpass", "cutoff": 390.0} },
+    { "id": "tune_sustain", "type": "gain", "config": {"decibels": 0.008} },
+    { "id": "tune_bright", "type": "gain", "config": {"decibels": -0.008} },
+    { "id": "body_string", "type": "resonator", "config": {"model": "string", "structure": 0.325, "brightness": 0.713, "damping": 0.607, "position": 0.036, "polyphony": 1, "level": 0.6} },
+    { "id": "sustain_string", "type": "resonator", "config": {"model": "string", "structure": 0.325, "brightness": 0.862, "damping": 0.931, "position": 0.091, "polyphony": 1, "level": 1.0} },
+    { "id": "bright_string", "type": "resonator", "config": {"model": "string", "structure": 0.325, "brightness": 0.983, "damping": 0.457, "position": 0.01, "polyphony": 1, "level": 0.142} },
+    { "id": "damper", "type": "adsr", "config": {"attack": 0.001, "decay": 0.0, "sustain": 1.0, "release": 0.05} },
+    { "id": "damp_body", "type": "vca", "config": {"level": 0.607} },
+    { "id": "damp_sustain", "type": "vca", "config": {"level": 0.931} },
+    { "id": "damp_bright", "type": "vca", "config": {"level": 0.457} },
+    { "id": "pitch_falloff", "type": "gain", "config": {"invert": true} },
+    { "id": "sustain_falloff", "type": "gain", "config": {"decibels": 0.0, "decibels_mod_depth": 0.041} },
+    { "id": "thump", "type": "filter", "config": {"filter_type": "lowpass", "cutoff": 155.0} },
+    { "id": "thump_level", "type": "vca", "config": {"level": 0.03} },
+    { "id": "warmth", "type": "filter", "config": {"filter_type": "lowshelf", "cutoff": 140.0, "boost": 7.0} },
+    { "id": "tone", "type": "filter", "config": {"filter_type": "highshelf", "cutoff": 2000.0, "boost": 0.0} },
+    { "id": "rumble_cut", "type": "filter", "config": {"filter_type": "highpass", "cutoff": 20.0, "cutoff_mod_depth": 0.4} },
+    { "id": "out", "type": "vca", "config": {"level": 0.8} }
+  ],
+  "connections": [
+    { "from": "key", "from_port": "gate.0", "to": "pedal_hold", "to_port": "gate" },
+    { "from": "key", "from_port": "gate.0", "to": "hammer_lag", "to_port": "audio" },
+    { "from": "hammer_lag", "from_port": "audio", "to": "hammer", "to_port": "gate" },
+    { "from": "key", "from_port": "frequency.0", "to": "body_string", "to_port": "frequency" },
+    { "from": "key", "from_port": "frequency.0", "to": "tune_sustain", "to_port": "audio" },
+    { "from": "key", "from_port": "frequency.0", "to": "tune_bright", "to_port": "audio" },
+    { "from": "key", "from_port": "frequency.0", "to": "pitch_falloff", "to_port": "audio" },
+    { "from": "key", "from_port": "frequency.0", "to": "rumble_cut", "to_port": "cutoff_mod" },
+    { "from": "hammer", "from_port": "envelope", "to": "hammer_felt", "to_port": "audio" },
+    { "from": "hammer_felt", "from_port": "audio", "to": "body_string", "to_port": "audio" },
+    { "from": "hammer_felt", "from_port": "audio", "to": "sustain_string", "to_port": "audio" },
+    { "from": "hammer_felt", "from_port": "audio", "to": "bright_string", "to_port": "audio" },
+    { "from": "tune_sustain", "from_port": "audio", "to": "sustain_string", "to_port": "frequency" },
+    { "from": "tune_bright", "from_port": "audio", "to": "bright_string", "to_port": "frequency" },
+    { "from": "pedal_hold", "from_port": "gate", "to": "damper", "to_port": "gate" },
+    { "from": "damper", "from_port": "envelope", "to": "damp_body", "to_port": "audio" },
+    { "from": "damper", "from_port": "envelope", "to": "damp_sustain", "to_port": "audio" },
+    { "from": "damper", "from_port": "envelope", "to": "damp_bright", "to_port": "audio" },
+    { "from": "damp_body", "from_port": "audio", "to": "body_string", "to_port": "damping" },
+    { "from": "damp_sustain", "from_port": "audio", "to": "sustain_string", "to_port": "damping" },
+    { "from": "damp_bright", "from_port": "audio", "to": "bright_string", "to_port": "damping" },
+    { "from": "pitch_falloff", "from_port": "audio", "to": "sustain_falloff", "to_port": "decibels_mod" },
+    { "from": "sustain_string", "from_port": "audio", "to": "sustain_falloff", "to_port": "audio" },
+    { "from": "hammer", "from_port": "envelope", "to": "thump", "to_port": "audio" },
+    { "from": "thump", "from_port": "audio", "to": "thump_level", "to_port": "audio" },
+    { "from": "body_string", "from_port": "audio", "to": "warmth", "to_port": "audio" },
+    { "from": "sustain_falloff", "from_port": "audio", "to": "warmth", "to_port": "audio" },
+    { "from": "bright_string", "from_port": "audio", "to": "warmth", "to_port": "audio" },
+    { "from": "thump_level", "from_port": "audio", "to": "warmth", "to_port": "audio" },
+    { "from": "warmth", "from_port": "audio", "to": "tone", "to_port": "audio" },
+    { "from": "tone", "from_port": "audio", "to": "rumble_cut", "to_port": "audio" },
+    { "from": "rumble_cut", "from_port": "audio", "to": "out", "to_port": "audio" }
   ]
 }
