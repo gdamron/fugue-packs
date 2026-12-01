@@ -3,8 +3,8 @@
   "title": "Rainy Window",
   "description": "Soft rain, a warm low hum and a few slow bells. Calm music for reading or winding down.",
   "developments": [
-    { "name": "soft_bell", "ref": { "package": "fugue.instruments.vibraphone", "version": "2026.10.2" } },
-    { "name": "warm_pad", "ref": { "package": "fugue.instruments.pad", "version": "2026.10.3" } }
+    { "name": "soft_bell", "ref": { "package": "fugue.instruments.vibraphone", "version": "2026.11.0" } },
+    { "name": "warm_pad", "ref": { "package": "fugue.instruments.pad", "version": "2026.11.0" } }
   ],
   "modules": [
     { "id": "pace", "type": "clock", "name": "Pace", "config": { "bpm": 52.0, "beats_per_bar": 4 } },

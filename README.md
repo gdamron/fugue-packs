@@ -74,6 +74,9 @@ a piece plays.
 `fugue.policy.harmony` is the harmony reference: building chords with the macro
 oscillator or one sequencer per voice, carrying a progression, re-voicing a
 playing piece one voice at a time, and what has no module.
+`fugue.policy.plain-words` is how to make music with a person who has no
+musical words: ask what the piece is for, start from a starter piece, and
+keep its title, names and every change in the person's own words.
 
 ## Skills
 

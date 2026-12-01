@@ -27,13 +27,16 @@ const MUSIC_POLICIES: [&str; 3] = [
     "fugue.policy.harmony",
     "fugue.policy.rhythm",
 ];
-const POLICIES: [&str; 9] = [
+/// Read when the person asks without musical terms.
+const PLAIN_WORDS: &str = "fugue.policy.plain-words";
+const POLICIES: [&str; 10] = [
     "fugue.policy.authoring",
     "fugue.policy.player",
     "fugue.policy.files",
     "fugue.policy.clean-audio",
     "fugue.policy.musical-intent",
     "fugue.policy.listening",
+    PLAIN_WORDS,
     MUSIC_POLICIES[0],
     MUSIC_POLICIES[1],
     MUSIC_POLICIES[2],
@@ -67,11 +70,12 @@ fn the_authoring_skill_is_a_first_party_skill_for_both_agents() {
     assert!(!printed.contains(SKILL), "check-packs warns:\n{printed}");
 }
 
-/// All nine policies are required and linked, none is restated, and each
+/// All ten policies are required and linked, none is restated, and each
 /// link says when to open it: the music references only when the request
-/// names what they cover, files at a .fyug file, authoring before a script.
+/// names what they cover, plain words when it names none of them, files at
+/// a .fyug file, authoring before a script.
 #[test]
-fn the_authoring_skill_requires_nine_policies_and_says_when_to_open_each() {
+fn the_authoring_skill_requires_ten_policies_and_says_when_to_open_each() {
     let skill = skill(SKILL);
     assert_requires_policies(&skill, &POLICIES);
     assert_restates_no_policy(&skill);
@@ -83,6 +87,7 @@ fn the_authoring_skill_requires_nine_policies_and_says_when_to_open_each() {
             "{policy} should be read only when the request names it"
         );
     }
+    assert!(pointer(&skill, PLAIN_WORDS).starts_with("When the person names no key"));
     assert!(pointer(&skill, "fugue.policy.files").contains(".fyug"));
     assert!(pointer(&skill, "fugue.policy.player").contains("in-chat player"));
     assert!(pointer(&skill, "fugue.policy.authoring").contains("adding or editing a script module"));
@@ -153,7 +158,7 @@ fn the_procedure_says_how_to_keep_the_piece_and_when_to_offer_the_desktop_app() 
     for phrase in [
         "In the in-chat player, the person keeps the piece with Download piece",
         "Download piece or Download recording where the player shows them",
-        "Share link otherwise (none for a piece with bundled samples)",
+        "Share link otherwise; anyone with the link has it",
         "anyone with the link has it",
         "Offer the desktop app only for something the player lacks, and name what it lacks",
     ] {

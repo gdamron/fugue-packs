@@ -1,6 +1,6 @@
 {
   "id": "fugue.effects.ping-pong-delay",
-  "version": "2026.11.2",
+  "version": "2026.11.3",
   "kind": "development",
   "license": "MIT",
   "authors": [
@@ -8,7 +8,7 @@
       "name": "Grant Damron"
     }
   ],
-  "description": "A tempo-synced ping-pong delay whose echoes alternate left and right, with feedback, a lowpass tone control, dry/wet levels and hold.",
+  "description": "Echoes that bounce back and forth between the left and right ear, in time with the music. A tempo-synced ping-pong delay whose echoes alternate left and right, with feedback, a lowpass tone control, dry/wet levels and hold.",
   "targets": [
     "external-agent",
     "in-graph-agent"

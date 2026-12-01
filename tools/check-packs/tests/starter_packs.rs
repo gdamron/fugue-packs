@@ -121,7 +121,11 @@ fn a_starter_that_does_not_load_is_refused_by_name() {
     // A port the bell does not have, then a vibraphone version no pack is.
     for (from, to, names) in [
         ("\"to_port\": \"gate\"", "\"to_port\": \"gait\"", "gait"),
-        ("2026.10.2", "2026.10.1", "fugue.instruments.vibraphone"),
+        (
+            "\"fugue.instruments.vibraphone\", \"version\": \"2026.11.0\"",
+            "\"fugue.instruments.vibraphone\", \"version\": \"2026.10.1\"",
+            "fugue.instruments.vibraphone",
+        ),
     ] {
         let text = fs::read_to_string(entry(&pack)).unwrap();
         assert!(text.contains(from));

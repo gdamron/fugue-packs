@@ -5,8 +5,8 @@ description: Make, play or change music with Fugue (also called Fyug), on any su
 
 # Fugue
 
-The way in to making music with Fugue: find where you are, say how the piece
-will play, and play it that way.
+The way in to making music with Fugue: find your surface, name the route,
+and play the piece.
 
 ## Triggers
 
@@ -26,6 +26,8 @@ will play, and play it that way.
 - Before choosing sounds, levels or changes, read
   [clean audio](policies/fugue.policy.clean-audio.md) and
   [musical intent](policies/fugue.policy.musical-intent.md).
+- When the person names no key, tempo or instrument, read
+  [plain words](policies/fugue.policy.plain-words.md).
 
 ## Inputs
 
@@ -35,8 +37,7 @@ will play, and play it that way.
 ## Outputs
 
 - One sentence naming the route, before playing.
-- The piece playing on that route, or a stop saying what the user can do
-  next.
+- The piece playing on that route, or a stop saying what to do next.
 
 ## Procedure
 
@@ -50,8 +51,8 @@ will play, and play it that way.
    - **Shell on the user's machine:** the native install offer: ask first,
      and on a yes point the user to https://github.com/Ilusiv-media/fyug#install
      to install it themselves. When the local tools appear, use the local route.
-   - **Shell in a cloud session:** an offline render where Fyug is already
-     installed, `fyug render piece.json --out piece.wav --seconds 60` (or
+   - **Shell in a cloud session:** an offline render where Fyug is installed,
+     `fyug render piece.json --out piece.wav --seconds 60` (or
      `--to-end` when the piece ends itself), then hand the user the WAV file
      and say it is a recording, not live. Otherwise the preview file below.
    - **Hosted:** the in-chat player, as the player policy says:
@@ -64,7 +65,7 @@ will play, and play it that way.
    - **Plain chat:** the preview file, when the host can run this skill's
      script and show an HTML file. Save the piece, then run
      `python3 scripts/write_preview.py --player fyug-player.html --modules fyug-player-modules.json --invention piece.json --out piece-preview.html`
-     from this skill's folder, where the player and module list come with it.
+     from this skill's folder.
      Hand the user the file: say it is a limited preview that may drop out,
      tapping Play starts it, and link the desktop install,
      https://github.com/Ilusiv-media/fyug#install. Never retype, edit or
@@ -77,7 +78,7 @@ Stop, say why, and say what the user can do next. Never move to another
 route without telling the user first.
 
 - **The user declines the install.** Install nothing. They can connect the
-  hosted connector the surfaces policy names, or install later.
+  hosted connector, or install later.
 - **The piece uses a module type the player or preview does not support.**
   `load_invention` refuses it by name, and so does the script, writing no
   file. Rework the piece without it. Offer to install Fyug

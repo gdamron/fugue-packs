@@ -26,6 +26,8 @@ user meant: plan it, write it whole, load it, listen, then refine it.
   [clean audio](policies/fugue.policy.clean-audio.md).
 - Before choosing what to change and when, read
   [musical intent](policies/fugue.policy.musical-intent.md).
+- When the person names no key, tempo or instrument, read
+  [plain words](policies/fugue.policy.plain-words.md).
 - Before saying how it sounds, read
   [listening](policies/fugue.policy.listening.md).
 - When the request names a key, scale or mode, read
@@ -77,8 +79,7 @@ user meant: plan it, write it whole, load it, listen, then refine it.
    in-chat player, also pass the few controls most worth playing with.
    In the in-chat player, the person keeps the piece with Download piece
    or Download recording where the player shows them, and Share link
-   otherwise (none for a piece with bundled samples); anyone with the link
-   has it. Offer the desktop app only for something the player lacks, and
+   otherwise; anyone with the link has it. Offer the desktop app only for something the player lacks, and
    name what it lacks.
 4. **Listen** with `get_meters` while it plays, as the listening policy
    says. In the in-chat player, read `get_meters` and `preview_notes` once its

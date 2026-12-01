@@ -3,8 +3,8 @@
   "title": "Focus Loop",
   "description": "A steady, soft pulse over a low hum that slowly brightens and dims. Background music for work or study.",
   "developments": [
-    { "name": "marimba", "ref": { "package": "fugue.instruments.marimba", "version": "2026.10.2" } },
-    { "name": "warm_pad", "ref": { "package": "fugue.instruments.pad", "version": "2026.10.3" } }
+    { "name": "marimba", "ref": { "package": "fugue.instruments.marimba", "version": "2026.11.0" } },
+    { "name": "warm_pad", "ref": { "package": "fugue.instruments.pad", "version": "2026.11.0" } }
   ],
   "modules": [
     { "id": "pace", "type": "clock", "name": "Pace", "config": { "bpm": 76.0, "beats_per_bar": 4 } },

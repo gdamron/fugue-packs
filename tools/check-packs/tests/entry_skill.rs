@@ -17,13 +17,15 @@ use skill_support::{
 
 const SKILL: &str = "fugue.skill.entry";
 const SURFACES: &str = "fugue.policy.surfaces";
-const POLICIES: [&str; 6] = [
+const PLAIN_WORDS: &str = "fugue.policy.plain-words";
+const POLICIES: [&str; 7] = [
     "fugue.policy.authoring",
     SURFACES,
     "fugue.policy.player",
     "fugue.policy.files",
     "fugue.policy.clean-audio",
     "fugue.policy.musical-intent",
+    PLAIN_WORDS,
 ];
 /// The command the plain chat step runs, from the skill's folder.
 const PREVIEW_COMMAND: &str = "python3 scripts/write_preview.py --player fyug-player.html \
@@ -74,6 +76,7 @@ fn the_entry_skill_requires_its_policies_without_restating_them() {
     assert_pointers_say_when(&skill);
     assert_restates_no_policy(&skill);
     assert!(pointer(&skill, SURFACES).starts_with("Before anything else"));
+    assert!(pointer(&skill, PLAIN_WORDS).starts_with("When the person names no key"));
     let files = pointer(&skill, "fugue.policy.files");
     assert!(files.contains(".fyug"), "{files}");
     let authoring = pointer(&skill, "fugue.policy.authoring");
