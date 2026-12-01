@@ -1,0 +1,19 @@
+{
+  "id": "fugue.policy.plain-words",
+  "version": "2026.11.0",
+  "kind": "policy",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Grant Damron"
+    }
+  ],
+  "description": "How an agent makes music with a person who has no musical words: ask what the piece is for, start from a starter piece, title and describe it in the person's words, name what they touch plainly, and say what changed in everyday words.",
+  "targets": [
+    "external-agent",
+    "in-graph-agent"
+  ],
+  "entry": {
+    "policy": "POLICY.md"
+  }
+}

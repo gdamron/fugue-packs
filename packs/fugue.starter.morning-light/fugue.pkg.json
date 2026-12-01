@@ -14,8 +14,8 @@
     "in-graph-agent"
   ],
   "deps": [
-    "fugue.instruments.vibraphone@=2026.10.2",
-    "fugue.instruments.pad@=2026.10.3"
+    "fugue.instruments.vibraphone@=2026.11.0",
+    "fugue.instruments.pad@=2026.11.0"
   ],
   "entry": {
     "invention": "invention.json"

@@ -1,6 +1,6 @@
 {
   "id": "fugue.instruments.marimba",
-  "version": "2026.10.2",
+  "version": "2026.11.0",
   "kind": "development",
   "license": "MIT",
   "authors": [
@@ -8,7 +8,7 @@
       "name": "Grant Damron"
     }
   ],
-  "description": "A short, woody struck voice built from a bright oscillator into a bandpass filter with a fast-decaying envelope sweep.",
+  "description": "A soft wooden knock, like a marimba: each note sounds and fades quickly, good for bouncy repeating patterns. A short, woody struck voice built from a bright oscillator into a bandpass filter with a fast-decaying envelope sweep.",
   "targets": [
     "external-agent",
     "in-graph-agent"

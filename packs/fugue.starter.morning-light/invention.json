@@ -3,8 +3,8 @@
   "title": "Morning Light",
   "description": "Slow, glowing chords that brighten like a sunrise, with gentle bell notes on top. Bright music for waking up.",
   "developments": [
-    { "name": "soft_bell", "ref": { "package": "fugue.instruments.vibraphone", "version": "2026.10.2" } },
-    { "name": "warm_pad", "ref": { "package": "fugue.instruments.pad", "version": "2026.10.3" } }
+    { "name": "soft_bell", "ref": { "package": "fugue.instruments.vibraphone", "version": "2026.11.0" } },
+    { "name": "warm_pad", "ref": { "package": "fugue.instruments.pad", "version": "2026.11.0" } }
   ],
   "modules": [
     { "id": "pace", "type": "clock", "name": "Pace", "config": { "bpm": 66.0, "beats_per_bar": 4 } },
