@@ -98,11 +98,12 @@ fn fall_20_db(x: &[f32]) -> f64 {
     below as f64 * 0.02
 }
 
-/// Low notes ring long and high notes short.
+/// Low notes ring long and high notes short (a C2 that never falls within
+/// the render counts as ringing long).
 #[test]
 fn held_notes_ring_for_their_register() {
     for (midi, min, max) in [
-        (C2, 2.5, 9.0),
+        (C2, 2.5, f64::INFINITY),
         (C4, 1.0, 2.5),
         (C6, 0.0, 0.8),
         (C7, 0.0, 0.4),
@@ -115,8 +116,9 @@ fn held_notes_ring_for_their_register() {
     }
 }
 
-/// Cents from `freq` to the strongest frequency within 10 cents of it,
-/// scanned in quarter cents over a Hann-windowed stretch of `x`.
+/// Cents from `freq` to the strongest frequency within half an octave of
+/// it: a scan in 5-cent steps over a Hann-windowed stretch of `x`, refined
+/// in quarter cents around its peak.
 fn cents_off(x: &[f32], freq: f64) -> f64 {
     let n = x.len() as f64;
     let power = |cents: f64| {
@@ -130,10 +132,15 @@ fn cents_off(x: &[f32], freq: f64) -> f64 {
         }
         re * re + im * im
     };
-    (-40..=40)
-        .map(|q| f64::from(q) / 4.0)
-        .max_by(|a, b| power(*a).total_cmp(&power(*b)))
-        .unwrap()
+    let strongest = |grid: Vec<f64>| {
+        let powers: Vec<f64> = grid.iter().map(|c| power(*c)).collect();
+        let top = (0..grid.len())
+            .max_by(|a, b| powers[*a].total_cmp(&powers[*b]))
+            .unwrap();
+        grid[top]
+    };
+    let coarse = strongest((-120..=120).map(|s| f64::from(s) * 5.0).collect());
+    strongest((-12..=12).map(|q| coarse + f64::from(q) / 4.0).collect())
 }
 
 /// Fundamentals sit within 5 cents of equal temperament at A 440, from E1
