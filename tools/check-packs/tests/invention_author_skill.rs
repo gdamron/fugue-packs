@@ -145,7 +145,8 @@ fn the_procedure_plans_authors_loads_listens_and_refines() {
 
 /// Agents that build a piece keep this skill in view and rarely open a
 /// linked policy, so keeping and sharing the piece, and when the desktop
-/// app comes up, are said in the procedure itself.
+/// app comes up, are said in the procedure itself. A piece with bundled
+/// samples has a Share link like any other, so no exception is named.
 #[test]
 fn the_procedure_says_how_to_keep_the_piece_and_when_to_offer_the_desktop_app() {
     let skill = skill(SKILL);
@@ -153,8 +154,7 @@ fn the_procedure_says_how_to_keep_the_piece_and_when_to_offer_the_desktop_app() 
     for phrase in [
         "In the in-chat player, the person keeps the piece with Download piece",
         "Download piece or Download recording where the player shows them",
-        "Share link otherwise (none for a piece with bundled samples)",
-        "anyone with the link has it",
+        "Share link otherwise; anyone with the link has it",
         "Offer the desktop app only for something the player lacks, and name what it lacks",
     ] {
         assert!(
@@ -162,6 +162,10 @@ fn the_procedure_says_how_to_keep_the_piece_and_when_to_offer_the_desktop_app() 
             "should say `{phrase}`: {procedure}"
         );
     }
+    assert!(
+        !procedure.contains("bundled samples"),
+        "a piece with bundled samples has a Share link too: {procedure}"
+    );
 }
 
 /// Every example the manifest ships loads in the pinned core with no

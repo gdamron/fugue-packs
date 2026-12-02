@@ -45,9 +45,9 @@ fn the_files_policy_is_a_small_external_agent_policy_pack() {
 }
 
 /// A piece is kept by the player's two download buttons where there are
-/// any, its share link otherwise; the agent never posts the link; a phone
-/// piece with samples cannot be kept, and the policy says so. Nothing is
-/// converted: the buttons save what the person keeps.
+/// any, its share link otherwise; the agent never posts the link, and a
+/// piece that plays bundled samples has one too. Nothing is converted: the
+/// buttons save what the person keeps.
 #[test]
 fn a_piece_is_kept_by_its_two_downloads_or_a_share_link_never_posted() {
     let section = section(&policy_text(POLICY), "Keep a piece");
@@ -57,8 +57,7 @@ fn a_piece_is_kept_by_its_two_downloads_or_a_share_link_never_posted() {
         "Point to Share link otherwise",
         "anyone with the link has the piece",
         "Never post a share link yourself",
-        "bundled samples has no Share link",
-        "cannot be kept",
+        "bundled samples has a Share link too",
     ] {
         assert!(section.contains(phrase), "should say `{phrase}`: {section}");
     }
