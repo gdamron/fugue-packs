@@ -1,6 +1,6 @@
 {
   "id": "fugue.effects.flanger",
-  "version": "2026.11.3",
+  "version": "2026.11.4",
   "kind": "development",
   "license": "MIT",
   "authors": [
@@ -8,7 +8,7 @@
       "name": "Grant Damron"
     }
   ],
-  "description": "A stereo flanger: a short swept delay per side fed back on itself, positive or negative, with rate or a tempo division, depth, feedback, stereo phase and dry/wet levels.",
+  "description": "Gives a sound a sweeping, whooshing swirl, like a jet passing overhead. A stereo flanger: a short swept delay per side fed back on itself, positive or negative, with rate or a tempo division, depth, feedback, stereo phase and dry/wet levels.",
   "targets": [
     "external-agent",
     "in-graph-agent"

@@ -1,6 +1,6 @@
 {
   "id": "fugue.instruments.piano",
-  "version": "2026.10.2",
+  "version": "2026.11.0",
   "kind": "development",
   "license": "MIT",
   "authors": [
@@ -8,7 +8,7 @@
       "name": "Grant Damron"
     }
   ],
-  "description": "Sawtooth voice with a shared amplitude and filter envelope: bright on attack, warmly decaying \u2014 piano-like struck character without vibrato.",
+  "description": "A bright note that strikes and slowly fades, a little like a piano, for melodies and chords. Sawtooth voice with a shared amplitude and filter envelope: bright on attack, warmly decaying \u2014 piano-like struck character without vibrato.",
   "targets": [
     "external-agent",
     "in-graph-agent"

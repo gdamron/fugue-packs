@@ -32,7 +32,7 @@ fn manifest_declares_a_development_entry_under_mit_at_this_release() {
     assert_eq!(manifest["kind"], "development");
     assert_eq!(manifest["entry"]["development"], "eq.development.json");
     assert_eq!(manifest["license"], "MIT");
-    assert_eq!(manifest["version"], "2026.11.0");
+    assert_eq!(manifest["version"], "2026.11.1");
     let targets = manifest["targets"].as_array().expect("targets");
     for target in ["external-agent", "in-graph-agent"] {
         assert!(targets.iter().any(|t| t == target), "targets {target}");

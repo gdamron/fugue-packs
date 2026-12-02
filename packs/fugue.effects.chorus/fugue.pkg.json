@@ -1,6 +1,6 @@
 {
   "id": "fugue.effects.chorus",
-  "version": "2026.11.2",
+  "version": "2026.11.3",
   "kind": "development",
   "license": "MIT",
   "authors": [
@@ -8,7 +8,7 @@
       "name": "Grant Damron"
     }
   ],
-  "description": "A stereo chorus: four delay voices swept by a sine lfo, two per side moving opposite ways, with rate or a tempo division, depth, spread between the sides, and dry/wet levels.",
+  "description": "Makes a sound wider and shimmering, as if a few players were playing it together slightly out of step. A stereo chorus: four delay voices swept by a sine lfo, two per side moving opposite ways, with rate or a tempo division, depth, spread between the sides, and dry/wet levels.",
   "targets": [
     "external-agent",
     "in-graph-agent"
