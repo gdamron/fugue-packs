@@ -2,7 +2,8 @@
 //! Markdown and JSON file under `packs/`: no format conversion, no default for
 //! `get_notes`' bars, no claim that scripts never run on the hosted server and
 //! the `.fyug` rule stated only in the files policy. Also the authoring
-//! policy's one Scripts section with the hosted facts.
+//! policy's one Scripts section with the hosted facts, and instrument and
+//! effect descriptions that open with what you hear.
 
 mod policy_support;
 
@@ -189,4 +190,63 @@ fn authoring_has_one_scripts_section_with_the_hosted_limits() {
             .any(|s| s.contains("agent module") && s.contains("hosted server")),
         "the Scripts section never says agent modules do not run on the hosted server"
     );
+}
+
+/// Builder words a person with no music background would not use for what
+/// they hear. They belong after the first sentence of a description.
+const BUILDER_WORDS: [&str; 16] = [
+    "atom",
+    "atoms",
+    "bandpass",
+    "db",
+    "envelope",
+    "eq",
+    "feedback",
+    "filter",
+    "lfo",
+    "lowpass",
+    "oscillator",
+    "parametric",
+    "sawtooth",
+    "sidechain",
+    "sine",
+    "stereo",
+];
+
+/// An instrument or effect is chosen for someone by what it sounds like, so
+/// its description opens with one sentence about that in everyday words,
+/// and the builder's sentence follows.
+#[test]
+fn an_instrument_or_effect_description_opens_with_what_you_hear() {
+    let mut checked = 0;
+    for entry in fs::read_dir(repository().join("packs")).unwrap().flatten() {
+        let id = entry.file_name().to_string_lossy().to_string();
+        if !(id.starts_with("fugue.instruments.") || id.starts_with("fugue.effects.")) {
+            continue;
+        }
+        let manifest = fugue::pkg::parse_path(entry.path().join("fugue.pkg.json")).unwrap();
+        let description = manifest.description.unwrap_or_default();
+        let all = sentences(&description);
+        assert!(all.len() >= 2, "{id}: a plain sentence, then the builder's");
+        let words: Vec<String> = all[0]
+            .split(|c: char| !c.is_alphanumeric())
+            .map(str::to_lowercase)
+            .collect();
+        // A plural ("filters") or a number fused to a unit ("24dB") is the
+        // same builder word.
+        let stems: Vec<&str> = words
+            .iter()
+            .map(|w| w.trim_start_matches(|c: char| c.is_ascii_digit()))
+            .map(|w| w.strip_suffix('s').unwrap_or(w))
+            .collect();
+        for word in BUILDER_WORDS {
+            assert!(
+                !words.iter().any(|w| w == word) && !stems.contains(&word),
+                "{id} opens with `{word}`: {}",
+                all[0]
+            );
+        }
+        checked += 1;
+    }
+    assert_eq!(checked, 13, "five instruments and eight effects");
 }
