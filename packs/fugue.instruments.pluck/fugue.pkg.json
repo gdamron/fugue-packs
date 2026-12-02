@@ -1,6 +1,6 @@
 {
   "id": "fugue.instruments.pluck",
-  "version": "2026.10.2",
+  "version": "2026.11.0",
   "kind": "development",
   "license": "MIT",
   "authors": [
@@ -8,7 +8,7 @@
       "name": "Grant Damron"
     }
   ],
-  "description": "A sharp pluck with a very short envelope and an aggressive lowpass sweep to suggest a string-like snap.",
+  "description": "A short, snappy note like a plucked string, good for quick patterns. A sharp pluck with a very short envelope and an aggressive lowpass sweep to suggest a string-like snap.",
   "targets": [
     "external-agent",
     "in-graph-agent"

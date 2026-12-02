@@ -1,6 +1,6 @@
 {
   "id": "fugue.instruments.vibraphone",
-  "version": "2026.10.2",
+  "version": "2026.11.0",
   "kind": "development",
   "license": "MIT",
   "authors": [
@@ -8,7 +8,7 @@
       "name": "Grant Damron"
     }
   ],
-  "description": "A mellow struck sine voice with a gentle tremolo and long ringing sustain.",
+  "description": "A gentle, bell-like note that rings on and softly wavers, like a vibraphone. A mellow struck sine voice with a gentle tremolo and long ringing sustain.",
   "targets": [
     "external-agent",
     "in-graph-agent"

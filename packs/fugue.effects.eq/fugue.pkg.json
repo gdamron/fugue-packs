@@ -1,6 +1,6 @@
 {
   "id": "fugue.effects.eq",
-  "version": "2026.11.0",
+  "version": "2026.11.1",
   "kind": "development",
   "license": "MIT",
   "authors": [
@@ -8,7 +8,7 @@
       "name": "Grant Damron"
     }
   ],
-  "description": "A stereo parametric EQ: low and high cuts at 12 or 24 dB/oct, low and high shelves and three bells, each band with its own bypass. Flat by default; every frequency, boost and q glides when automated.",
+  "description": "Shapes the tone of a sound: take away rumble or harshness, or bring out warmth or sparkle. A stereo parametric EQ: low and high cuts at 12 or 24 dB/oct, low and high shelves and three bells, each band with its own bypass. Flat by default; every frequency, boost and q glides when automated.",
   "targets": [
     "external-agent",
     "in-graph-agent"
