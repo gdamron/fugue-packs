@@ -232,9 +232,16 @@ fn an_instrument_or_effect_description_opens_with_what_you_hear() {
             .split(|c: char| !c.is_alphanumeric())
             .map(str::to_lowercase)
             .collect();
+        // A plural ("filters") or a number fused to a unit ("24dB") is the
+        // same builder word.
+        let stems: Vec<&str> = words
+            .iter()
+            .map(|w| w.trim_start_matches(|c: char| c.is_ascii_digit()))
+            .map(|w| w.strip_suffix('s').unwrap_or(w))
+            .collect();
         for word in BUILDER_WORDS {
             assert!(
-                !words.iter().any(|w| w == word),
+                !words.iter().any(|w| w == word) && !stems.contains(&word),
                 "{id} opens with `{word}`: {}",
                 all[0]
             );
