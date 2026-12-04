@@ -171,10 +171,13 @@ fn each_surface_in_the_surfaces_policy_has_its_step() {
         "say levels are unread, and never call them missing",
         "Asked how to keep it, point to Download piece or Download recording",
         "else Share link where there is one",
-        "Offer the desktop app only for something the player lacks",
-        "name what it lacks",
+        "Offer the desktop app only for something it adds",
+        "name what it adds",
     ] {
         assert!(hosted.contains(words), "the hosted step omits `{words}`");
+    }
+    for words in ["something the player lacks", "name what it lacks"] {
+        assert!(!hosted.contains(words), "the hosted step says `{words}`");
     }
     let plain = step("Plain chat");
     for words in [

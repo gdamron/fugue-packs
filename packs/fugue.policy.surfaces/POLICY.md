@@ -56,10 +56,10 @@ Otherwise do not raise it on this route. get_status gives the install URL.
 
 ## Say where you are
 
-Tell the user which route you are using. The in-chat player and the preview
-artifact are limited: they run in the browser with a reduced feature set and
-may drop out. Say so, and do not claim features they lack or deny ones they
-have. If there is no sound on a phone, the silent switch may be on. Never
-change route without saying so: if the player fails or drops out, say that,
-and offer the desktop app. On the preview artifact, offer the hosted
-connector.
+Tell the user which route you are using.
+Do not call the in-chat player reduced or limited. The preview artifact is
+limited, and either may drop out: say so, and do not claim features they
+lack or deny ones they have. If there is no sound on a phone, the silent
+switch may be on. Never change route without saying so: if the player
+fails or drops out, say that, and offer the desktop app. On the preview
+artifact, offer the hosted connector.

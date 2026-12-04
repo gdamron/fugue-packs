@@ -295,22 +295,27 @@ fn what_the_hosted_server_leaves_to_the_desktop_app_is_listed() {
     assert!(!section.contains("saving"));
 }
 
-/// The preview is called limited, the route is named, the native route is
-/// offered and a change of route is never silent.
+/// The preview is called limited and the in-chat player is not, the route
+/// is named, the native route is offered and a change of route is never
+/// silent.
 #[test]
 fn the_agent_names_its_route_and_never_changes_it_silently() {
     let text = rules(POLICY);
     let section = flat(section(&text, "Say where you are"));
     for phrase in [
-        "limited",
-        "may drop out",
-        "reduced feature set",
+        "Do not call the in-chat player reduced or limited",
+        "The preview artifact is limited",
+        "either may drop out",
         "Tell the user which route you are using",
         "offer the desktop app",
         "On the preview artifact, offer the hosted connector",
         "Never change route without saying so",
     ] {
         assert!(section.contains(phrase), "should say `{phrase}`");
+    }
+    let whole = flat(&text).to_lowercase();
+    for phrase in ["reduced feature set", "are limited"] {
+        assert!(!whole.contains(phrase), "should not say `{phrase}`");
     }
 }
 

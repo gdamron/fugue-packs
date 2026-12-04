@@ -155,12 +155,15 @@ fn the_procedure_says_how_to_keep_the_piece_and_when_to_offer_the_desktop_app() 
         "Download piece or Download recording where the player shows them",
         "Share link otherwise (none for a piece with bundled samples)",
         "anyone with the link has it",
-        "Offer the desktop app only for something the player lacks, and name what it lacks",
+        "Offer the desktop app only for something it adds, and name what it adds",
     ] {
         assert!(
             procedure.contains(phrase),
             "should say `{phrase}`: {procedure}"
         );
+    }
+    for phrase in ["something the player lacks", "name what it lacks"] {
+        assert!(!procedure.contains(phrase), "should not say `{phrase}`");
     }
 }
 
