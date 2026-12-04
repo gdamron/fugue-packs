@@ -162,8 +162,9 @@ fn the_procedure_says_how_to_keep_the_piece_and_when_to_offer_the_desktop_app() 
             "should say `{phrase}`: {procedure}"
         );
     }
+    let whole = flat(&skill.body);
     for phrase in ["something the player lacks", "name what it lacks"] {
-        assert!(!procedure.contains(phrase), "should not say `{phrase}`");
+        assert!(!whole.contains(phrase), "should not say `{phrase}`");
     }
 }
 

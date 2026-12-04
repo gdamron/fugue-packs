@@ -176,8 +176,9 @@ fn each_surface_in_the_surfaces_policy_has_its_step() {
     ] {
         assert!(hosted.contains(words), "the hosted step omits `{words}`");
     }
+    let whole = flat(&skill.body);
     for words in ["something the player lacks", "name what it lacks"] {
-        assert!(!hosted.contains(words), "the hosted step says `{words}`");
+        assert!(!whole.contains(words), "the skill says `{words}`");
     }
     let plain = step("Plain chat");
     for words in [
