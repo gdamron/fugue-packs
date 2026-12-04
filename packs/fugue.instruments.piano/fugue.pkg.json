@@ -1,6 +1,6 @@
 {
   "id": "fugue.instruments.piano",
-  "version": "2026.10.2",
+  "version": "2026.12.0",
   "kind": "development",
   "license": "MIT",
   "authors": [
@@ -8,7 +8,7 @@
       "name": "Grant Damron"
     }
   ],
-  "description": "Sawtooth voice with a shared amplitude and filter envelope: bright on attack, warmly decaying \u2014 piano-like struck character without vibrato.",
+  "description": "Struck-string piano: three slightly detuned strings under a felt hammer, with dampers that stop a note on key-up unless the pedal is down. Low notes ring long, high notes short, and the tone mellows as a note rings.",
   "targets": [
     "external-agent",
     "in-graph-agent"
