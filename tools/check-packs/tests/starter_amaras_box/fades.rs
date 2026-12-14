@@ -1,5 +1,5 @@
 //! A bass note fades over 16 seconds and a pad chord over 32, the
-//! original's lengths, measured on a rendered note after its gate ends.
+//! piece's lengths, measured on a rendered note after its gate ends.
 
 use super::*;
 

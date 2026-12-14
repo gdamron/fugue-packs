@@ -1,11 +1,11 @@
-//! Three copies of the pad play, as the original started three, each
-//! choosing its own chord every 16 beats from the original's chord tones,
+//! Three copies of the pad play, as the piece starts three, each
+//! choosing its own chord every 16 beats from the piece's chord tones,
 //! through a band-pass at 14 kHz.
 
 use super::*;
 
 const PADS: [&str; 3] = ["pad_1", "pad_2", "pad_3"];
-/// The original's bottom, middle and top chord tones, as notes.
+/// The piece's bottom, middle and top chord tones, as notes.
 const TONES: [&[u8]; 3] = [&[55, 60, 63], &[67, 63, 70], &[72, 75, 79, 82]];
 /// The chords the first [`BARS`] bars hold: one every 16 beats.
 const CHORDS: usize = (BARS / 4) as usize;
@@ -73,7 +73,7 @@ fn each_pad_sounds_through_a_band_pass_at_14_khz() {
     assert_eq!(color["type"], "filter");
     assert_eq!(color["config"]["filter_type"], "bandpass");
     assert_eq!(number(&color["config"]["cutoff"]), 14_000.0);
-    // Q 1, as the original's: the state-variable filter's Q is 1 / (2 (1 - resonance)).
+    // Q 1, as the piece's: the state-variable filter's Q is 1 / (2 (1 - resonance)).
     assert_eq!(number(&color["config"]["resonance"]), 0.5);
     for voice in ["low", "middle", "top"] {
         let level = format!("{voice}_level");

@@ -14,7 +14,7 @@ mod pads;
 mod parts;
 
 const RATE: u32 = 48_000;
-/// One beat, in seconds: the original's 1220 ms.
+/// One beat, in seconds: the piece's 1220 ms.
 const BEAT: f64 = 1.22;
 /// The bars one preview request can reach at this tempo: 300 seconds of
 /// audio counted to one bar past the range, four beats a bar.

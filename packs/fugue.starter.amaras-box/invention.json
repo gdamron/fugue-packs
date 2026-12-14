@@ -183,10 +183,16 @@
       "config": {"waveform": "sawtooth"}
     },
     {
+      "id": "sweep_tempo",
+      "type": "curve",
+      "name": "Sweep tempo",
+      "config": {"points": [[0, 0], [1005, 48]]}
+    },
+    {
       "id": "arpeggio_sweep",
       "type": "lfo",
       "name": "Arpeggio sweep",
-      "config": {"waveform": "triangle", "rate": 0.0097871, "phase": 0.506}
+      "config": {"waveform": "triangle", "division": "whole_note", "phase": 0.506}
     },
     {
       "id": "arpeggio_filter",
@@ -273,7 +279,7 @@
       "id": "mix",
       "type": "mixer",
       "name": "Mix",
-      "config": {"channel_count": 5, "levels": [0.2, 0.4, 0.2, 0.2, 0.2], "master": 1.4142}
+      "config": {"channel_count": 5, "levels": [0.2, 0.4, 0.33, 0.33, 0.33], "master": 1.4142}
     },
     {"id": "out", "type": "dac", "name": "Output"}
   ],
@@ -284,6 +290,8 @@
     {"from": "clock", "from_port": "beat_x4", "to": "arpeggio", "to_port": "clock"},
     {"from": "arpeggio", "from_port": "frequency", "to": "arpeggio_saw", "to_port": "frequency"},
     {"from": "arpeggio_saw", "from_port": "audio", "to": "arpeggio_filter", "to_port": "audio"},
+    {"from": "clock", "from_port": "bpm", "to": "sweep_tempo", "to_port": "value"},
+    {"from": "sweep_tempo", "from_port": "value", "to": "arpeggio_sweep", "to_port": "bpm"},
     {
       "from": "arpeggio_sweep",
       "from_port": "bipolar",

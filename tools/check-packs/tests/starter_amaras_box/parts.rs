@@ -1,5 +1,5 @@
-//! What the original sets and the piece keeps: its tempo, the arpeggio
-//! filter's slow sweep, and the bass's odds and notes.
+//! What the piece sets: its tempo, the arpeggio filter's slow sweep, and
+//! the bass's odds and notes.
 
 use super::*;
 
@@ -21,7 +21,22 @@ fn the_arpeggio_filter_sweeps_210_hz_to_4_2_khz_and_back_in_about_100_seconds() 
     let doc = document();
     let sweep = &module(&doc, None, "arpeggio_sweep")["config"];
     assert_eq!(sweep["waveform"], "triangle");
-    let period = 1.0 / number(&sweep["rate"]);
+    // The sweep is counted from the beat: one cycle is a whole note at the
+    // main clock's tempo scaled by the sweep tempo curve, so a tempo change
+    // carries it along.
+    assert_eq!(sweep["division"], "whole_note");
+    assert!(connects(&doc, ("clock", "bpm"), ("sweep_tempo", "value")));
+    assert!(connects(
+        &doc,
+        ("sweep_tempo", "value"),
+        ("arpeggio_sweep", "bpm")
+    ));
+    let points = &module(&doc, None, "sweep_tempo")["config"]["points"];
+    assert_eq!(number(&points[0][0]), 0.0);
+    assert_eq!(number(&points[0][1]), 0.0);
+    let scale = number(&points[1][1]) / number(&points[1][0]);
+    let beats = 4.0 / scale;
+    let period = beats * BEAT;
     assert!((95.0..110.0).contains(&period), "a sweep takes {period} s");
     let filter = &module(&doc, None, "arpeggio_filter")["config"];
     assert_eq!(filter["filter_type"], "lowpass");
