@@ -1,0 +1,19 @@
+{
+  "id": "fugue.starter.amaras-box",
+  "version": "2026.12.0",
+  "kind": "invention",
+  "license": "CC-BY-4.0",
+  "authors": [
+    {
+      "name": "Grant Damron"
+    }
+  ],
+  "description": "A slow music box: a rippling arpeggio that picks a new pattern at random, a deep bass note now and then, and soft chords that swell and fade.",
+  "targets": [
+    "external-agent",
+    "in-graph-agent"
+  ],
+  "entry": {
+    "invention": "invention.json"
+  }
+}
