@@ -32,8 +32,10 @@ fn main() {
     }
 }
 
-/// The lock file readers of a packages directory hold while they read it.
-const CATALOG_LOCK: &str = ".catalog.lock";
+/// The lock files readers and the installer of a packages directory hold
+/// while they work in it; the resolver leaves them in `packs/` when
+/// `FUGUE_PACKS_DIR` points there.
+const LOCK_FILES: [&str; 2] = [".catalog.lock", ".install.lock"];
 
 /// A repository that passed: how many packs it holds, and problems worth
 /// fixing that do not fail the check.
@@ -57,8 +59,8 @@ fn check_repository(root: &Path) -> Result<Checked, String> {
     let mut warnings = Vec::new();
     for directory in directories {
         // Readers of a packages directory (this check's agent resolution
-        // among them) take a shared lock on this file; it is not a pack.
-        if directory.file_name() == CATALOG_LOCK {
+        // among them) and installers lock these files; they are not packs.
+        if LOCK_FILES.iter().any(|lock| directory.file_name() == *lock) {
             continue;
         }
         let file_type = directory
@@ -440,6 +442,21 @@ mod tests {
             "fugue.test.skill",
             "SKILL.md",
         );
+        assert_eq!(check_repository(root.path()).unwrap().count, 1);
+    }
+
+    #[test]
+    fn ignores_the_lock_files_a_packages_directory_gathers() {
+        let root = repository();
+        write_skill(
+            root.path(),
+            "fugue.test.skill",
+            "fugue.test.skill",
+            "SKILL.md",
+        );
+        for lock in LOCK_FILES {
+            fs::write(root.path().join("packs").join(lock), "").expect("lock file");
+        }
         assert_eq!(check_repository(root.path()).unwrap().count, 1);
     }
 
