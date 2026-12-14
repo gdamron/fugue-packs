@@ -219,6 +219,12 @@
       "config": {"waveform": "sawtooth"}
     },
     {
+      "id": "bass_low_cut",
+      "type": "filter",
+      "name": "Bass low cut",
+      "config": {"filter_type": "highpass", "cutoff": 23.0, "resonance": 0.0}
+    },
+    {
       "id": "bass_count",
       "type": "adsr",
       "name": "Bass notes so far",
@@ -279,7 +285,7 @@
       "id": "mix",
       "type": "mixer",
       "name": "Mix",
-      "config": {"channel_count": 5, "levels": [0.2, 0.4, 0.33, 0.33, 0.33], "master": 1.4142}
+      "config": {"channel_count": 5, "levels": [0.2, 0.52, 1.1, 1.1, 1.1], "master": 0.9}
     },
     {"id": "out", "type": "dac", "name": "Output"}
   ],
@@ -305,7 +311,8 @@
     {"from": "bass_notes", "from_port": "gate", "to": "bass_count", "to_port": "gate"},
     {"from": "bass_count", "from_port": "envelope", "to": "bass_brightness", "to_port": "value"},
     {"from": "bass_brightness", "from_port": "value", "to": "bass_filter", "to_port": "cutoff"},
-    {"from": "bass_saw", "from_port": "audio", "to": "bass_filter", "to_port": "audio"},
+    {"from": "bass_saw", "from_port": "audio", "to": "bass_low_cut", "to_port": "audio"},
+    {"from": "bass_low_cut", "from_port": "audio", "to": "bass_filter", "to_port": "audio"},
     {"from": "bass_notes", "from_port": "gate", "to": "bass_fade", "to_port": "gate"},
     {"from": "bass_filter", "from_port": "audio", "to": "bass_level", "to_port": "audio"},
     {"from": "bass_fade", "from_port": "envelope", "to": "bass_level", "to_port": "level"},

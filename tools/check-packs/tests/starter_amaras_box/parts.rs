@@ -81,6 +81,23 @@ fn every_four_beats_a_fifth_of_a_chance_of_c_or_a_flat_twice_as_likely() {
         (&notes["degrees"], &notes["note_weights"]),
         (&json!([0, 8]), &json!([1, 2]))
     );
+    // A gentle low cut (12 dB an octave from 23 Hz, no resonance) before
+    // the bass filter softens the lowest notes' fundamental against their
+    // overtones.
+    let low_cut = &module(&doc, None, "bass_low_cut")["config"];
+    assert_eq!(low_cut["filter_type"], "highpass");
+    assert_eq!(number(&low_cut["cutoff"]), 23.0);
+    assert_eq!(number(&low_cut["resonance"]), 0.0);
+    assert!(connects(
+        &doc,
+        ("bass_saw", "audio"),
+        ("bass_low_cut", "audio")
+    ));
+    assert!(connects(
+        &doc,
+        ("bass_low_cut", "audio"),
+        ("bass_filter", "audio")
+    ));
     let played = of(all_notes(), "bass_notes");
     assert!(!played.is_empty(), "no bass note in {BARS} bars");
     for note in played {

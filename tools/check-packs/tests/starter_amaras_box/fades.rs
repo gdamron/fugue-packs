@@ -26,18 +26,6 @@ fn fade_length(samples: &[f32], gate_end: f64) -> f64 {
     at - gate_end
 }
 
-/// The mixer playing only channel `channel` of the piece.
-fn solo(doc: &mut Value, channel: usize) {
-    let levels = module_mut(doc, "mix")["config"]["levels"]
-        .as_array_mut()
-        .expect("levels");
-    for (i, level) in levels.iter_mut().enumerate() {
-        if i != channel {
-            *level = 0.0.into();
-        }
-    }
-}
-
 /// A clock with one pulse every `period` seconds, `gate` seconds long.
 fn one_pulse(doc: &mut Value, period: f64, gate: f64) {
     let clock = json!({ "id": "once", "type": "clock",
@@ -59,7 +47,7 @@ fn refeed(doc: &mut Value, to: (&str, &str), from: (&str, &str)) {
 #[test]
 fn a_bass_note_fades_over_16_seconds() {
     let mut doc = document();
-    solo(&mut doc, 1);
+    solo(&mut doc, &[1]);
     // One bass note at the start, its gate as long as the piece's.
     let gate = 0.005 * 4.0 * BEAT;
     one_pulse(&mut doc, 40.0, gate);
@@ -77,7 +65,7 @@ fn a_bass_note_fades_over_16_seconds() {
 #[test]
 fn a_pad_chord_fades_over_32_seconds() {
     let mut doc = document();
-    solo(&mut doc, 2);
+    solo(&mut doc, &[2]);
     // One chord at the start, its gate as long as the piece's.
     let gate = number(&module(&doc, None, "chord_clock")["config"]["gate_length"]) * 16.0 * BEAT;
     one_pulse(&mut doc, 60.0, gate);

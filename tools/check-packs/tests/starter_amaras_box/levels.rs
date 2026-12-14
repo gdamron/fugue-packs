@@ -3,20 +3,32 @@
 
 use super::*;
 
-/// The arpeggio and the bass are mixed at 0.2 and 0.4; each pad at 0.33.
-///
-/// The piece's pad filter is a constant-gain resonator at 14 kHz, Q 1. The
-/// engine's band-pass at the same cutoff and Q passes the pads' notes
-/// (196 Hz to 932 Hz) about 4.1 to 4.6 dB more quietly, the same at every
-/// one of them. Raising the pads from 0.2 to 0.33 (+4.35 dB) makes that
-/// up, so the pads sit against the arpeggio and the bass as the piece sets
-/// them, within half a decibel.
+/// The mean power of `doc`'s mixer channels `channels` alone over two
+/// minutes, summed over seeds 1 to 3.
+fn power(doc: &Value, channels: &[usize]) -> f64 {
+    let mut doc = doc.clone();
+    solo(&mut doc, channels);
+    (1..=3)
+        .map(|seed| {
+            let (left, _) = render(&doc, seed, 120.0);
+            left.iter().map(|s| f64::from(*s).powi(2)).sum::<f64>() / left.len() as f64
+        })
+        .sum()
+}
+
+/// The pads are mixed to sit about 9 dB under the arpeggio, and the bass
+/// about 2.5 dB under it, as RMS over two minutes of three performances.
+/// The pads' band-pass at 14 kHz takes most of their level, so they are
+/// mixed well above the arpeggio to sit there.
 #[test]
-fn the_pads_are_mixed_up_to_make_up_for_the_band_pass() {
+fn the_pads_sit_about_9_db_and_the_bass_about_2_5_db_under_the_arpeggio() {
     let doc = document();
-    let levels = &module(&doc, None, "mix")["config"]["levels"];
-    let levels: Vec<f64> = (0..5).map(|i| number(&levels[i])).collect();
-    assert_eq!(levels, [0.2, 0.4, 0.33, 0.33, 0.33]);
+    let arpeggio = power(&doc, &[0]);
+    let bass = 10.0 * (power(&doc, &[1]) / arpeggio).log10();
+    let pads = 10.0 * (power(&doc, &[2, 3, 4]) / arpeggio).log10();
+    eprintln!("pads {pads:.2} dB and bass {bass:.2} dB against the arpeggio");
+    assert!((-10.0..-8.0).contains(&pads), "the pads sit {pads} dB");
+    assert!((-3.5..-1.5).contains(&bass), "the bass sits {bass} dB");
 }
 
 #[test]

@@ -54,6 +54,18 @@ fn module_mut<'a>(doc: &'a mut Value, id: &str) -> &'a mut Value {
         .unwrap_or_else(|| panic!("no module {id}"))
 }
 
+/// The mixer playing only `channels` of the piece.
+fn solo(doc: &mut Value, channels: &[usize]) {
+    let levels = module_mut(doc, "mix")["config"]["levels"]
+        .as_array_mut()
+        .expect("levels");
+    for (i, level) in levels.iter_mut().enumerate() {
+        if !channels.contains(&i) {
+            *level = 0.0.into();
+        }
+    }
+}
+
 /// Whether `doc` (a piece or a development's definition) connects
 /// `from`'s `from_port` to `to`'s `to_port`.
 fn connects(doc: &Value, from: (&str, &str), to: (&str, &str)) -> bool {
