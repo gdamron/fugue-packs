@@ -4,6 +4,7 @@ use std::error::Error;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 
+use fugue::invention::Invention;
 use fugue::pkg::{self, sample_pack, EntrySpec, PackageManifest, PackageProvider};
 use semver::Version;
 use serde_json::Value;
@@ -200,6 +201,12 @@ fn check_entry(pack_root: &Path, manifest: &PackageManifest) -> Result<Vec<Strin
                 entry_path.display()
             )
         })?;
+        if matches!(
+            manifest.entry,
+            EntrySpec::Development { .. } | EntrySpec::Invention { .. }
+        ) {
+            check_document(&bytes, manifest, entry)?;
+        }
     }
     if matches!(manifest.entry, EntrySpec::SamplePack { .. }) {
         check_sample_pack_entry(pack_root, &canonical_root, &canonical_entry, manifest)?;
@@ -223,6 +230,17 @@ fn check_entry(pack_root: &Path, manifest: &PackageManifest) -> Result<Vec<Strin
             .collect());
     }
     Ok(Vec::new())
+}
+
+/// A development's or an invention's entry reads as an engine document, so
+/// what it declares about itself, its `keywords` among them (at most
+/// [`fugue::invention::MAX_KEYWORDS`]), is held to the engine's rules.
+fn check_document(bytes: &[u8], manifest: &PackageManifest, entry: &str) -> Result<(), String> {
+    let text = std::str::from_utf8(bytes)
+        .map_err(|error| format!("{}: entry `{entry}` is not UTF-8: {error}", manifest.id))?;
+    Invention::from_json(text)
+        .map(|_| ())
+        .map_err(|error| format!("{}: entry `{entry}`: {error}", manifest.id))
 }
 
 /// A skill links each policy its manifest requires, and no other, each in a
@@ -272,6 +290,7 @@ fn check_sample_pack_entry(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use fugue::invention::MAX_KEYWORDS;
     use serde_json::json;
     use tempfile::TempDir;
 
@@ -596,6 +615,67 @@ mod tests {
         assert!(check_repository(root.path())
             .unwrap_err()
             .contains("top-level `packages` array"));
+    }
+
+    fn write_development(root: &Path, id: &str, keywords: &[String]) {
+        let pack = root.join("packs").join(id);
+        fs::create_dir_all(&pack).expect("pack directory");
+        let manifest = json!({
+            "id": id,
+            "version": "0.1.0",
+            "kind": "development",
+            "license": "CC0-1.0",
+            "authors": [{"name": "Test Author"}],
+            "targets": ["external-agent"],
+            "entry": {"development": "voice.json"}
+        });
+        let voice = json!({
+            "keywords": keywords,
+            "modules": [{"id": "osc", "type": "oscillator"}],
+            "connections": [],
+            "outputs": [{"name": "audio", "from": "osc", "from_port": "audio"}]
+        });
+        fs::write(pack.join("fugue.pkg.json"), manifest.to_string()).expect("manifest");
+        fs::write(pack.join("voice.json"), voice.to_string()).expect("entry");
+    }
+
+    fn words(count: usize) -> Vec<String> {
+        (0..count).map(|n| format!("word{n}")).collect()
+    }
+
+    #[test]
+    fn accepts_a_development_declaring_the_most_keywords() {
+        let root = repository();
+        write_development(root.path(), "fugue.test.voice", &words(MAX_KEYWORDS));
+        assert_eq!(check_repository(root.path()).unwrap().count, 1);
+    }
+
+    #[test]
+    fn rejects_a_document_with_more_keywords_than_the_limit() {
+        let root = repository();
+        write_development(root.path(), "fugue.test.voice", &words(MAX_KEYWORDS + 1));
+        let error = check_repository(root.path()).unwrap_err();
+        assert!(error.contains("fugue.test.voice"), "{error}");
+        assert!(error.contains("voice.json"), "{error}");
+        assert!(error.contains("more than the 12"), "{error}");
+    }
+
+    #[test]
+    fn rejects_a_manifest_with_more_keywords_than_the_limit() {
+        let root = repository();
+        write_skill(
+            root.path(),
+            "fugue.test.skill",
+            "fugue.test.skill",
+            "SKILL.md",
+        );
+        let manifest = root.path().join("packs/fugue.test.skill/fugue.pkg.json");
+        let mut value: Value = serde_json::from_slice(&fs::read(&manifest).unwrap()).unwrap();
+        value["keywords"] = json!(words(MAX_KEYWORDS + 1));
+        fs::write(&manifest, value.to_string()).unwrap();
+        let error = check_repository(root.path()).unwrap_err();
+        assert!(error.contains("fugue.test.skill"), "{error}");
+        assert!(error.contains("more than the 12"), "{error}");
     }
 
     #[test]
