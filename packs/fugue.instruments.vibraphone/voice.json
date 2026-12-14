@@ -2,6 +2,7 @@
   "version": "1.0.0",
   "title": "Vibraphone Voice",
   "description": "A mellow struck sine voice with a gentle tremolo and long ringing sustain.",
+  "keywords": ["jazz", "lounge", "cafe", "dinner"],
   "modules": [
     {
       "id": "osc",

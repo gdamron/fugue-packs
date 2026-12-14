@@ -2,6 +2,7 @@
   "version": "1.0.0",
   "title": "Pluck Voice",
   "description": "A sharp pluck with a very short envelope and an aggressive lowpass sweep to suggest a string-like snap.",
+  "keywords": ["guitar", "harp", "banjo"],
   "modules": [
     {
       "id": "osc",
