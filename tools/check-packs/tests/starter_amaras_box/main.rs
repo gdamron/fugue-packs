@@ -66,6 +66,20 @@ fn solo(doc: &mut Value, channels: &[usize]) {
     }
 }
 
+/// The piece without its reverb: the mix straight to the output, so a
+/// render measures what the parts play, with no reverb tail over a fade.
+fn without_reverb(doc: &mut Value) {
+    let modules = doc["modules"].as_array_mut().expect("modules");
+    modules.retain(|m| m["id"] != "reverb");
+    let connections = doc["connections"].as_array_mut().expect("connections");
+    connections.retain(|c| c["to"] != "reverb");
+    for connection in connections.iter_mut() {
+        if connection["from"] == "reverb" {
+            connection["from"] = "mix".into();
+        }
+    }
+}
+
 /// Whether `doc` (a piece or a development's definition) connects
 /// `from`'s `from_port` to `to`'s `to_port`.
 fn connects(doc: &Value, from: (&str, &str), to: (&str, &str)) -> bool {

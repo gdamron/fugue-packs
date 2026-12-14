@@ -287,6 +287,12 @@
       "name": "Mix",
       "config": {"channel_count": 5, "levels": [0.2, 0.52, 1.1, 1.1, 1.1], "master": 0.9}
     },
+    {
+      "id": "reverb",
+      "type": "reverb",
+      "name": "Reverb",
+      "config": {"room_size": 0.85, "decay": 0.8, "wet": 0.3, "dry": 0.85, "damping": 0.6}
+    },
     {"id": "out", "type": "dac", "name": "Output"}
   ],
   "connections": [
@@ -326,7 +332,9 @@
     {"from": "chord_clock", "from_port": "beat", "to": "pad_3", "to_port": "chord"},
     {"from": "vibrato", "from_port": "bipolar", "to": "pad_3", "to_port": "vibrato"},
     {"from": "pad_3", "from_port": "audio", "to": "mix", "to_port": "audio.4"},
-    {"from": "mix", "from_port": "audio_left", "to": "out", "to_port": "audio_left"},
-    {"from": "mix", "from_port": "audio_right", "to": "out", "to_port": "audio_right"}
+    {"from": "mix", "from_port": "audio_left", "to": "reverb", "to_port": "audio_left"},
+    {"from": "mix", "from_port": "audio_right", "to": "reverb", "to_port": "audio_right"},
+    {"from": "reverb", "from_port": "audio_left", "to": "out", "to_port": "audio_left"},
+    {"from": "reverb", "from_port": "audio_right", "to": "out", "to_port": "audio_right"}
   ]
 }

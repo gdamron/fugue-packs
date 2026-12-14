@@ -1,5 +1,7 @@
 //! A bass note fades over 16 seconds and a pad chord over 32, the
-//! piece's lengths, measured on a rendered note after its gate ends.
+//! piece's lengths, measured on a rendered note after its gate ends. The
+//! fades are the parts' own, so they are measured before the reverb, whose
+//! tail would otherwise ring on past them.
 
 use super::*;
 
@@ -47,6 +49,7 @@ fn refeed(doc: &mut Value, to: (&str, &str), from: (&str, &str)) {
 #[test]
 fn a_bass_note_fades_over_16_seconds() {
     let mut doc = document();
+    without_reverb(&mut doc);
     solo(&mut doc, &[1]);
     // One bass note at the start, its gate as long as the piece's.
     let gate = 0.005 * 4.0 * BEAT;
@@ -65,6 +68,7 @@ fn a_bass_note_fades_over_16_seconds() {
 #[test]
 fn a_pad_chord_fades_over_32_seconds() {
     let mut doc = document();
+    without_reverb(&mut doc);
     solo(&mut doc, &[2]);
     // One chord at the start, its gate as long as the piece's.
     let gate = number(&module(&doc, None, "chord_clock")["config"]["gate_length"]) * 16.0 * BEAT;
