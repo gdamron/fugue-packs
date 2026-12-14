@@ -1,0 +1,340 @@
+{
+  "version": "1.0.0",
+  "title": "Amara's Box",
+  "description": "A slow music box: a rippling arpeggio that picks a new pattern at random, a deep bass note now and then, and soft chords that swell and fade.",
+  "main_clock": "clock",
+  "developments": [
+    {
+      "name": "pad",
+      "definition": {
+        "version": "1.0.0",
+        "title": "Pad",
+        "modules": [
+          {
+            "id": "low_notes",
+            "type": "melody",
+            "name": "Low note",
+            "config": {"root_note": 60, "degrees": [-5, 0, 3]}
+          },
+          {
+            "id": "low_tone",
+            "type": "oscillator",
+            "name": "Low tone",
+            "config": {"waveform": "sine", "frequency_mod_depth": 1.0}
+          },
+          {
+            "id": "low_swell",
+            "type": "adsr",
+            "name": "Low swell",
+            "config": {"attack": 4.88, "decay": 0.0, "sustain": 0.8, "release": 40.0}
+          },
+          {"id": "low_level", "type": "vca", "name": "Low level"},
+          {
+            "id": "middle_notes",
+            "type": "melody",
+            "name": "Middle note",
+            "config": {"root_note": 60, "degrees": [7, 3, 10]}
+          },
+          {
+            "id": "middle_tone",
+            "type": "oscillator",
+            "name": "Middle tone",
+            "config": {"waveform": "sine", "frequency_mod_depth": 1.0}
+          },
+          {
+            "id": "middle_swell",
+            "type": "adsr",
+            "name": "Middle swell",
+            "config": {"attack": 4.88, "decay": 0.0, "sustain": 0.8, "release": 40.0}
+          },
+          {"id": "middle_level", "type": "vca", "name": "Middle level"},
+          {
+            "id": "top_notes",
+            "type": "melody",
+            "name": "Top note",
+            "config": {"root_note": 60, "degrees": [12, 15, 19, 22]}
+          },
+          {
+            "id": "top_tone",
+            "type": "oscillator",
+            "name": "Top tone",
+            "config": {"waveform": "sine", "frequency_mod_depth": 1.0}
+          },
+          {
+            "id": "top_swell",
+            "type": "adsr",
+            "name": "Top swell",
+            "config": {"attack": 4.88, "decay": 0.0, "sustain": 0.8, "release": 40.0}
+          },
+          {"id": "top_level", "type": "vca", "name": "Top level"},
+          {
+            "id": "color",
+            "type": "filter",
+            "name": "Color",
+            "config": {"filter_type": "bandpass", "cutoff": 14000.0, "resonance": 0.5}
+          }
+        ],
+        "connections": [
+          {
+            "from": "low_notes",
+            "from_port": "frequency",
+            "to": "low_tone",
+            "to_port": "frequency"
+          },
+          {"from": "low_notes", "from_port": "gate", "to": "low_swell", "to_port": "gate"},
+          {"from": "low_tone", "from_port": "audio", "to": "low_level", "to_port": "audio"},
+          {"from": "low_swell", "from_port": "envelope", "to": "low_level", "to_port": "level"},
+          {"from": "low_level", "from_port": "audio", "to": "color", "to_port": "audio"},
+          {
+            "from": "middle_notes",
+            "from_port": "frequency",
+            "to": "middle_tone",
+            "to_port": "frequency"
+          },
+          {"from": "middle_notes", "from_port": "gate", "to": "middle_swell", "to_port": "gate"},
+          {
+            "from": "middle_tone",
+            "from_port": "audio",
+            "to": "middle_level",
+            "to_port": "audio"
+          },
+          {
+            "from": "middle_swell",
+            "from_port": "envelope",
+            "to": "middle_level",
+            "to_port": "level"
+          },
+          {"from": "middle_level", "from_port": "audio", "to": "color", "to_port": "audio"},
+          {
+            "from": "top_notes",
+            "from_port": "frequency",
+            "to": "top_tone",
+            "to_port": "frequency"
+          },
+          {"from": "top_notes", "from_port": "gate", "to": "top_swell", "to_port": "gate"},
+          {"from": "top_tone", "from_port": "audio", "to": "top_level", "to_port": "audio"},
+          {"from": "top_swell", "from_port": "envelope", "to": "top_level", "to_port": "level"},
+          {"from": "top_level", "from_port": "audio", "to": "color", "to_port": "audio"}
+        ],
+        "inputs": [
+          {"name": "chord", "to": "low_notes", "to_port": "gate"},
+          {"name": "chord", "to": "middle_notes", "to_port": "gate"},
+          {"name": "chord", "to": "top_notes", "to_port": "gate"},
+          {"name": "vibrato", "to": "low_tone", "to_port": "frequency_mod"},
+          {"name": "vibrato", "to": "middle_tone", "to_port": "frequency_mod"},
+          {"name": "vibrato", "to": "top_tone", "to_port": "frequency_mod"}
+        ],
+        "outputs": [
+          {"name": "audio", "from": "color", "from_port": "audio"},
+          {"name": "gate.0", "from": "low_notes", "from_port": "gate"},
+          {"name": "frequency.0", "from": "low_notes", "from_port": "frequency"},
+          {"name": "gate.1", "from": "middle_notes", "from_port": "gate"},
+          {"name": "frequency.1", "from": "middle_notes", "from_port": "frequency"},
+          {"name": "gate.2", "from": "top_notes", "from_port": "gate"},
+          {"name": "frequency.2", "from": "top_notes", "from_port": "frequency"}
+        ]
+      }
+    }
+  ],
+  "modules": [
+    {
+      "id": "clock",
+      "type": "clock",
+      "name": "Clock",
+      "config": {"bpm": 49.18032786885246, "gate_length": 0.005}
+    },
+    {
+      "id": "chord_clock",
+      "type": "clock",
+      "name": "Chord clock",
+      "config": {"bpm": 3.0737704918032787, "gate_length": 0.2512}
+    },
+    {"id": "pattern_pick", "type": "chance", "name": "Pattern pick", "config": {"spread": 1.0}},
+    {
+      "id": "pattern_number",
+      "type": "curve",
+      "name": "Pattern number",
+      "config": {"points": [[0, -0.5], [1, 5.5]]}
+    },
+    {
+      "id": "arpeggio",
+      "type": "cell_sequencer",
+      "name": "Arpeggio",
+      "config": {
+        "root_note": 48,
+        "step_count": 8,
+        "gate_length": 0.9,
+        "wait_for_cycle_end": true,
+        "start_cell": 0,
+        "cells": [
+          [0, 3, 10, 12, 0, 3, 10, 12],
+          [0, 3, 12, 10, 0, 3, 10, 8],
+          [3, 7, 10, 12, 14, 12, 10, 10],
+          [8, 8, 5, 8, 8, 8, 5, 8],
+          [0, 3, 7, 5, 3, 7, 5, 3],
+          [0, 3, 3, 0, 3, 3, 0, 3]
+        ]
+      }
+    },
+    {
+      "id": "arpeggio_saw",
+      "type": "oscillator",
+      "name": "Arpeggio saw",
+      "config": {"waveform": "sawtooth"}
+    },
+    {
+      "id": "sweep_tempo",
+      "type": "curve",
+      "name": "Sweep tempo",
+      "config": {"points": [[0, 0], [1005, 48]]}
+    },
+    {
+      "id": "arpeggio_sweep",
+      "type": "lfo",
+      "name": "Arpeggio sweep",
+      "config": {"waveform": "triangle", "division": "whole_note", "phase": 0.506}
+    },
+    {
+      "id": "arpeggio_filter",
+      "type": "filter",
+      "name": "Arpeggio filter",
+      "config": {"filter_type": "lowpass", "cutoff": 2202.0, "cutoff_mod_depth": 2016.0, "resonance": 0.5}
+    },
+    {
+      "id": "bass_dice",
+      "type": "chance",
+      "name": "Bass dice",
+      "config": {"mode": "independent", "bias": 0.2}
+    },
+    {
+      "id": "bass_notes",
+      "type": "melody",
+      "name": "Bass note",
+      "config": {"root_note": 24, "degrees": [0, 8], "note_weights": [1, 2]}
+    },
+    {
+      "id": "bass_saw",
+      "type": "oscillator",
+      "name": "Bass saw",
+      "config": {"waveform": "sawtooth"}
+    },
+    {
+      "id": "bass_low_cut",
+      "type": "filter",
+      "name": "Bass low cut",
+      "config": {"filter_type": "highpass", "cutoff": 23.0, "resonance": 0.0}
+    },
+    {
+      "id": "bass_count",
+      "type": "adsr",
+      "name": "Bass notes so far",
+      "config": {"attack": 0.4636, "decay": 0.0, "sustain": 1.0, "release": 1000000000.0}
+    },
+    {
+      "id": "bass_brightness",
+      "type": "curve",
+      "name": "Bass brightness",
+      "config": {
+        "points": [
+          [0.0, 220.0],
+          [0.052632, 275.0],
+          [0.105263, 343.8],
+          [0.157895, 429.7],
+          [0.210526, 537.1],
+          [0.263158, 671.4],
+          [0.315789, 839.2],
+          [0.368421, 1049.0],
+          [0.421053, 1311.3],
+          [0.473684, 1639.1],
+          [0.526316, 2048.9],
+          [0.578947, 2561.1],
+          [0.631579, 3201.4],
+          [0.684211, 4001.8],
+          [0.736842, 5002.2],
+          [0.789474, 6252.8],
+          [0.842105, 7816.0],
+          [0.894737, 9770.0],
+          [0.947368, 12212.5],
+          [1.0, 15265.6]
+        ]
+      }
+    },
+    {
+      "id": "bass_filter",
+      "type": "filter",
+      "name": "Bass filter",
+      "config": {"filter_type": "lowpass", "resonance": 0.5}
+    },
+    {
+      "id": "bass_fade",
+      "type": "adsr",
+      "name": "Bass fade",
+      "config": {"attack": 0.01, "decay": 0.0, "sustain": 0.8, "release": 20.0}
+    },
+    {"id": "bass_level", "type": "vca", "name": "Bass level"},
+    {
+      "id": "vibrato",
+      "type": "lfo",
+      "name": "Vibrato",
+      "config": {"waveform": "sine", "rate": 0.1}
+    },
+    {"id": "pad_1", "type": "pad", "name": "Pad 1"},
+    {"id": "pad_2", "type": "pad", "name": "Pad 2"},
+    {"id": "pad_3", "type": "pad", "name": "Pad 3"},
+    {
+      "id": "mix",
+      "type": "mixer",
+      "name": "Mix",
+      "config": {"channel_count": 5, "levels": [0.2, 0.52, 1.1, 1.1, 1.1], "master": 0.9}
+    },
+    {
+      "id": "reverb",
+      "type": "reverb",
+      "name": "Reverb",
+      "config": {"room_size": 0.85, "decay": 0.8, "wet": 0.3, "dry": 0.85, "damping": 0.6}
+    },
+    {"id": "out", "type": "dac", "name": "Output"}
+  ],
+  "connections": [
+    {"from": "clock", "from_port": "beat_d2", "to": "pattern_pick", "to_port": "clock"},
+    {"from": "pattern_pick", "from_port": "value_3", "to": "pattern_number", "to_port": "value"},
+    {"from": "pattern_number", "from_port": "value", "to": "arpeggio", "to_port": "select_cell"},
+    {"from": "clock", "from_port": "beat_x4", "to": "arpeggio", "to_port": "clock"},
+    {"from": "arpeggio", "from_port": "frequency", "to": "arpeggio_saw", "to_port": "frequency"},
+    {"from": "arpeggio_saw", "from_port": "audio", "to": "arpeggio_filter", "to_port": "audio"},
+    {"from": "clock", "from_port": "bpm", "to": "sweep_tempo", "to_port": "value"},
+    {"from": "sweep_tempo", "from_port": "value", "to": "arpeggio_sweep", "to_port": "bpm"},
+    {
+      "from": "arpeggio_sweep",
+      "from_port": "bipolar",
+      "to": "arpeggio_filter",
+      "to_port": "cutoff_mod"
+    },
+    {"from": "arpeggio_filter", "from_port": "audio", "to": "mix", "to_port": "audio.0"},
+    {"from": "clock", "from_port": "beat_d4", "to": "bass_dice", "to_port": "clock"},
+    {"from": "bass_dice", "from_port": "gate_1", "to": "bass_notes", "to_port": "gate"},
+    {"from": "bass_notes", "from_port": "frequency", "to": "bass_saw", "to_port": "frequency"},
+    {"from": "bass_notes", "from_port": "gate", "to": "bass_count", "to_port": "gate"},
+    {"from": "bass_count", "from_port": "envelope", "to": "bass_brightness", "to_port": "value"},
+    {"from": "bass_brightness", "from_port": "value", "to": "bass_filter", "to_port": "cutoff"},
+    {"from": "bass_saw", "from_port": "audio", "to": "bass_low_cut", "to_port": "audio"},
+    {"from": "bass_low_cut", "from_port": "audio", "to": "bass_filter", "to_port": "audio"},
+    {"from": "bass_notes", "from_port": "gate", "to": "bass_fade", "to_port": "gate"},
+    {"from": "bass_filter", "from_port": "audio", "to": "bass_level", "to_port": "audio"},
+    {"from": "bass_fade", "from_port": "envelope", "to": "bass_level", "to_port": "level"},
+    {"from": "bass_level", "from_port": "audio", "to": "mix", "to_port": "audio.1"},
+    {"from": "chord_clock", "from_port": "beat", "to": "pad_1", "to_port": "chord"},
+    {"from": "vibrato", "from_port": "bipolar", "to": "pad_1", "to_port": "vibrato"},
+    {"from": "pad_1", "from_port": "audio", "to": "mix", "to_port": "audio.2"},
+    {"from": "chord_clock", "from_port": "beat", "to": "pad_2", "to_port": "chord"},
+    {"from": "vibrato", "from_port": "bipolar", "to": "pad_2", "to_port": "vibrato"},
+    {"from": "pad_2", "from_port": "audio", "to": "mix", "to_port": "audio.3"},
+    {"from": "chord_clock", "from_port": "beat", "to": "pad_3", "to_port": "chord"},
+    {"from": "vibrato", "from_port": "bipolar", "to": "pad_3", "to_port": "vibrato"},
+    {"from": "pad_3", "from_port": "audio", "to": "mix", "to_port": "audio.4"},
+    {"from": "mix", "from_port": "audio_left", "to": "reverb", "to_port": "audio_left"},
+    {"from": "mix", "from_port": "audio_right", "to": "reverb", "to_port": "audio_right"},
+    {"from": "reverb", "from_port": "audio_left", "to": "out", "to_port": "audio_left"},
+    {"from": "reverb", "from_port": "audio_right", "to": "out", "to_port": "audio_right"}
+  ]
+}
