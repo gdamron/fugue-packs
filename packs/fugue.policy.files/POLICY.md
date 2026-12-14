@@ -10,9 +10,8 @@ buttons where it shows them: Download piece (a file on disk, a .fyug that
 opens in the desktop app), and Download recording for its sound (a WAV of
 its first 30 seconds, minute or two minutes). Point to Share link otherwise.
 Say that anyone with the link has the piece. Never post a share link
-yourself: the person decides who gets it. A piece with bundled samples has
-no Share link, so on a phone it cannot be kept: say so, and point to the web
-or the desktop app.
+yourself: the person decides who gets it. A piece that plays bundled
+samples has a Share link too.
 
 ## Open a downloaded piece
 

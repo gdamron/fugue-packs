@@ -60,7 +60,7 @@ will play, and play it that way.
      until then, say levels are unread, and never call them missing.
      Asked how to keep it, point to Download piece or Download recording
      where the player shows them, else Share link where there is one. Offer
-     the desktop app only for something the player lacks: name what it lacks.
+     the desktop app only for something it adds, and name what it adds.
    - **Plain chat:** the preview file, when the host can run this skill's
      script and show an HTML file. Save the piece, then run
      `python3 scripts/write_preview.py --player fyug-player.html --modules fyug-player-modules.json --invention piece.json --out piece-preview.html`
