@@ -5,9 +5,14 @@ edition = "2021"
 publish = false
 
 [dependencies]
-fugue = { git = "https://github.com/gdamron/fugue.git", rev = "407d163a79b17d703b36678ee183066dd5e461f1" }
+fugue = { git = "https://github.com/gdamron/fugue.git", rev = "9e342f1d04b81fe69d36d4bb038a2c507c9b6ee7" }
 semver = "1"
 serde_json = "1"
 
 [dev-dependencies]
 tempfile = "3"
+
+# Tests render whole pieces through the engine; an optimized engine keeps
+# them quick without giving up debug assertions.
+[profile.dev.package.fugue]
+opt-level = 3

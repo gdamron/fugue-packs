@@ -172,6 +172,21 @@ fn accepts_valid_repository() {
 }
 
 #[test]
+fn ignores_the_lock_files_a_packages_directory_gathers() {
+    let root = repository();
+    write_skill(
+        root.path(),
+        "fugue.test.skill",
+        "fugue.test.skill",
+        "SKILL.md",
+    );
+    for lock in LOCK_FILES {
+        fs::write(root.path().join("packs").join(lock), "").expect("lock file");
+    }
+    assert_eq!(check_repository(root.path()).unwrap().count, 1);
+}
+
+#[test]
 fn rejects_manifest_id_that_differs_from_directory() {
     let root = repository();
     write_skill(
