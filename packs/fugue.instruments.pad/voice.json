@@ -2,6 +2,7 @@
   "version": "1.0.0",
   "title": "Pad Voice",
   "description": "A slow, sustained pad with a soft lowpass body and gentle LFO motion in the filter.",
+  "keywords": ["ambient", "dreamy", "drone", "evening"],
   "modules": [
     {
       "id": "osc",

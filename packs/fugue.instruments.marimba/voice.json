@@ -2,6 +2,7 @@
   "version": "1.0.0",
   "title": "Marimba Voice",
   "description": "A short, woody struck voice built from a bright oscillator into a bandpass filter with a fast-decaying envelope sweep.",
+  "keywords": ["tropical", "island", "xylophone", "summer"],
   "modules": [
     {
       "id": "osc",
