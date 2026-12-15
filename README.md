@@ -106,6 +106,9 @@ against the piece's intent, and proposes one change.
 `fugue.instruments.piano`, `fugue.instruments.marimba`,
 `fugue.instruments.vibraphone`, `fugue.instruments.pluck`, and
 `fugue.instruments.pad` are the reusable instruments bundled with the daemon.
+The piano is modeled: eight voices of core's `struck_string` behind
+`sustain`, into a soundboard made of `filter` modes that the hammers' blow
+also rings.
 `fugue.effects.stereo-delay`, `fugue.effects.ping-pong-delay` and
 `fugue.effects.tape-delay` are the bundled delay effects, built from core's
 `delay` module (the tape delay adds `drive` saturation and wow and flutter).
