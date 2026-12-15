@@ -1,120 +1,125 @@
 {
   "version": "1.0.0",
-  "title": "Piano Voice",
-  "description": "Sawtooth voice with a shared amplitude and filter envelope: bright on attack, warmly decaying \u2014 piano-like struck character without vibrato.",
-  "modules": [
+  "title": "Piano",
+  "description": "A modeled piano: felt hammers strike stiff strings, three to a key, with dampers, a sustain pedal and a soundboard. Eight voices; a key struck again strikes its own strings while they still ring. Every setting is a physical gesture you can play.",
+  "keywords": ["keys", "grand", "acoustic", "hammer"],
+  "developments": [
     {
-      "id": "osc",
-      "type": "oscillator",
-      "config": {
-        "waveform": "sawtooth"
+      "name": "piano_strings",
+      "definition": {
+        "version": "1.0.0",
+        "title": "Piano strings",
+        "description": "One key of a piano: the damper pedal, the felt hammer and the strings it strikes. Puts out what the strings bring the bridge, and the hammer's blow, scaled by key to where a soundboard answers it most.",
+        "modules": [
+          { "id": "sus", "type": "sustain" },
+          { "id": "strings", "type": "struck_string", "config": { "decay": 0.55 } },
+          { "id": "blow_by_key", "type": "curve", "config": { "axis": "pitch", "points": [[36, 0.64], [48, 0.64], [60, 1.0], [72, 0.84], [84, 0.8], [96, 0.16]] } },
+          { "id": "blow", "type": "vca" }
+        ],
+        "connections": [
+          { "from": "sus", "from_port": "gate", "to": "strings", "to_port": "gate" },
+          { "from": "strings", "from_port": "impact", "to": "blow", "to_port": "audio" },
+          { "from": "blow_by_key", "from_port": "value", "to": "blow", "to_port": "level" }
+        ],
+        "inputs": [
+          { "name": "frequency", "to": "strings", "to_port": "frequency" },
+          { "name": "frequency", "to": "blow_by_key", "to_port": "value" },
+          { "name": "gate", "to": "sus", "to_port": "gate" },
+          { "name": "pedal", "to": "sus", "to_port": "pedal" },
+          { "name": "velocity", "to": "strings", "to_port": "velocity" }
+        ],
+        "outputs": [
+          { "name": "audio", "from": "strings", "from_port": "audio" },
+          { "name": "blow", "from": "blow", "from_port": "audio" }
+        ],
+        "controls": [
+          { "name": "hardness", "module": "strings", "control": "hardness" },
+          { "name": "detune", "module": "strings", "control": "detune" },
+          { "name": "decay", "module": "strings", "control": "decay" },
+          { "name": "brightness", "module": "strings", "control": "brightness" },
+          { "name": "mute", "module": "strings", "control": "mute" },
+          { "name": "release", "module": "strings", "control": "release" }
+        ]
       }
     },
     {
-      "id": "filter",
-      "type": "filter",
-      "config": {
-        "filter_type": "lowpass",
-        "cutoff": 400.0,
-        "resonance": 0.1,
-        "cutoff_mod_depth": 5500.0
+      "name": "soundboard",
+      "definition": {
+        "version": "1.0.0",
+        "title": "Soundboard",
+        "description": "A piano's soundboard and case, from filters: the strings and the hammer's blow ring its low modes, it warms the low middle and lifts the presence and the air. Takes the strings and the blow, puts out the sound.",
+        "modules": [
+          { "id": "blow", "type": "gain", "config": { "decibels": 14.0 } },
+          { "id": "mode_64", "type": "filter", "config": { "filter_type": "bell", "cutoff": 63.5, "q": 13.7, "boost": 1.9 } },
+          { "id": "mode_95", "type": "filter", "config": { "filter_type": "bell", "cutoff": 95.2, "q": 14.8, "boost": 3.5 } },
+          { "id": "mode_107", "type": "filter", "config": { "filter_type": "bell", "cutoff": 106.9, "q": 15.6, "boost": 2.9 } },
+          { "id": "mode_135", "type": "filter", "config": { "filter_type": "bell", "cutoff": 134.6, "q": 16.8, "boost": 1.7 } },
+          { "id": "mode_170", "type": "filter", "config": { "filter_type": "bell", "cutoff": 169.6, "q": 18.0, "boost": 1.6 } },
+          { "id": "mode_202", "type": "filter", "config": { "filter_type": "bell", "cutoff": 201.9, "q": 18.0, "boost": 2.9 } },
+          { "id": "mode_269", "type": "filter", "config": { "filter_type": "bell", "cutoff": 269.3, "q": 18.0, "boost": 1.6 } },
+          { "id": "warmth", "type": "filter", "config": { "filter_type": "bell", "cutoff": 180.0, "q": 0.7, "boost": 6.5 } },
+          { "id": "presence", "type": "filter", "config": { "filter_type": "bell", "cutoff": 2800.0, "q": 0.9, "boost": 7.0 } },
+          { "id": "air", "type": "filter", "config": { "filter_type": "highshelf", "cutoff": 3000.0, "boost": 8.0 } },
+          { "id": "below_hearing", "type": "filter", "config": { "filter_type": "highpass", "cutoff": 25.0 } },
+          { "id": "trim", "type": "gain", "config": { "decibels": -4.2 } },
+          { "id": "mix", "type": "mixer", "config": { "channel_count": 2, "levels": [0.0, 1.0], "master": 1.414 } }
+        ],
+        "connections": [
+          { "from": "blow", "from_port": "audio", "to": "mode_64", "to_port": "audio" },
+          { "from": "mode_64", "from_port": "audio", "to": "mode_95", "to_port": "audio" },
+          { "from": "mode_95", "from_port": "audio", "to": "mode_107", "to_port": "audio" },
+          { "from": "mode_107", "from_port": "audio", "to": "mode_135", "to_port": "audio" },
+          { "from": "mode_135", "from_port": "audio", "to": "mode_170", "to_port": "audio" },
+          { "from": "mode_170", "from_port": "audio", "to": "mode_202", "to_port": "audio" },
+          { "from": "mode_202", "from_port": "audio", "to": "mode_269", "to_port": "audio" },
+          { "from": "mode_269", "from_port": "audio", "to": "warmth", "to_port": "audio" },
+          { "from": "warmth", "from_port": "audio", "to": "presence", "to_port": "audio" },
+          { "from": "presence", "from_port": "audio", "to": "air", "to_port": "audio" },
+          { "from": "air", "from_port": "audio", "to": "below_hearing", "to_port": "audio" },
+          { "from": "below_hearing", "from_port": "audio", "to": "trim", "to_port": "audio" },
+          { "from": "trim", "from_port": "audio", "to": "mix", "to_port": "audio.1" }
+        ],
+        "inputs": [
+          { "name": "strings", "to": "mode_64", "to_port": "audio" },
+          { "name": "strings", "to": "mix", "to_port": "audio.0" },
+          { "name": "blow", "to": "blow", "to_port": "audio" }
+        ],
+        "outputs": [
+          { "name": "audio", "from": "mix", "from_port": "audio_left" }
+        ],
+        "controls": [
+          { "name": "body", "module": "mix", "control": "level.0", "range": { "min": 0.0, "max": 1.0 }, "target_range": { "min": 1.0, "max": 0.0 }, "description": "How much of the sound comes through the soundboard: the strings alone at 0, the whole board at 1, at about the same loudness" },
+          { "name": "body", "module": "mix", "control": "level.1", "target_range": { "min": 0.0, "max": 1.0 } }
+        ]
       }
-    },
-    {
-      "id": "sus",
-      "type": "sustain"
-    },
-    {
-      "id": "env",
-      "type": "adsr",
-      "config": {
-        "attack": 0.003,
-        "decay": 1.2,
-        "sustain": 0.0,
-        "release": 2.5
-      }
-    },
-    {
-      "id": "vca",
-      "type": "vca"
     }
+  ],
+  "modules": [
+    { "id": "voices", "type": "piano_strings", "config": { "voice_count": 8, "reuse_pitch": true } },
+    { "id": "board", "type": "soundboard", "config": { "body": 1.0 } },
+    { "id": "level", "type": "gain", "config": { "decibels": 5.0 } }
   ],
   "connections": [
-    {
-      "from": "osc",
-      "from_port": "audio",
-      "to": "filter",
-      "to_port": "audio"
-    },
-    {
-      "from": "filter",
-      "from_port": "audio",
-      "to": "vca",
-      "to_port": "audio"
-    },
-    {
-      "from": "env",
-      "from_port": "envelope",
-      "to": "vca",
-      "to_port": "level"
-    },
-    {
-      "from": "env",
-      "from_port": "envelope",
-      "to": "filter",
-      "to_port": "cutoff_mod"
-    },
-    {
-      "from": "sus",
-      "from_port": "gate",
-      "to": "env",
-      "to_port": "gate"
-    }
+    { "from": "voices", "from_port": "audio", "to": "board", "to_port": "strings" },
+    { "from": "voices", "from_port": "blow", "to": "board", "to_port": "blow" },
+    { "from": "board", "from_port": "audio", "to": "level", "to_port": "audio" }
   ],
   "inputs": [
-    {
-      "name": "frequency",
-      "to": "osc",
-      "to_port": "frequency"
-    },
-    {
-      "name": "gate",
-      "to": "sus",
-      "to_port": "gate"
-    },
-    {
-      "name": "pedal",
-      "to": "sus",
-      "to_port": "pedal"
-    }
+    { "name": "frequency", "to": "voices", "to_port": "frequency" },
+    { "name": "gate", "to": "voices", "to_port": "gate" },
+    { "name": "velocity", "to": "voices", "to_port": "velocity" },
+    { "name": "pedal", "to": "voices", "to_port": "pedal" }
   ],
   "outputs": [
-    {
-      "name": "audio",
-      "from": "vca",
-      "from_port": "audio"
-    }
+    { "name": "audio", "from": "level", "from_port": "audio" }
   ],
   "controls": [
-    {
-      "name": "decay",
-      "module": "env",
-      "control": "decay"
-    },
-    {
-      "name": "sustain",
-      "module": "env",
-      "control": "sustain"
-    },
-    {
-      "name": "release",
-      "module": "env",
-      "control": "release"
-    },
-    {
-      "name": "brightness_peak",
-      "module": "filter",
-      "control": "cutoff_mod_depth"
-    }
+    { "name": "hardness", "module": "voices", "control": "hardness", "range": { "min": 0.0, "max": 0.6 }, "description": "How hard the hammers' felt is, read at each strike: soft and round at 0, a concert grand's at 0.5, harder and brighter at 0.6" },
+    { "name": "detune", "module": "voices", "control": "detune", "range": { "min": 0.0, "max": 25.0 }, "unit": "cents", "description": "How far a key's three strings are spread, read at each strike, in cents either side: one pure tone at 0, a live chorus near 1, an old upright's beating past 5" },
+    { "name": "decay", "module": "voices", "control": "decay", "range": { "min": 0.0, "max": 1.0 }, "description": "How long notes ring: a quarter as long at 0, four times as long at 1. Moves ringing notes" },
+    { "name": "brightness", "module": "voices", "control": "brightness", "range": { "min": 0.0, "max": 1.0 }, "description": "How bright notes stay as they ring: the upper partials die fast at 0 and last at 1. Moves ringing notes" },
+    { "name": "mute", "module": "voices", "control": "mute", "range": { "min": 0.0, "max": 1.0 }, "description": "How much felt rests on the strings even while keys are held: open at 0, short and dull at 1. Moves ringing notes" },
+    { "name": "release", "module": "voices", "control": "release", "range": { "min": 0.05, "max": 10.0 }, "unit": "s", "description": "Seconds the dampers take to silence a released key; at 10 there are no dampers and released notes ring on" },
+    { "name": "body", "module": "board", "control": "body" }
   ]
 }
