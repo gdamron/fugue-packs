@@ -11,8 +11,8 @@
     {
       "name": "piano",
       "ref": {
-        "package": "fugue.instruments.piano",
-        "version": "2026.12.2"
+        "package": "fugue.instruments.modeled-piano",
+        "version": "2026.12.0"
       }
     }
   ],

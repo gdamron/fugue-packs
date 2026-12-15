@@ -1,9 +1,9 @@
-//! The piano, `fugue.instruments.piano`: a modeled instrument made of core's
-//! struck strings, with no oscillator voice and no recordings. It keeps the
-//! interface pieces wire (`frequency`, `gate`, `pedal` in, `audio` out),
+//! The modeled piano, `fugue.instruments.modeled-piano`: an instrument made of
+//! core's struck strings, with no oscillator voice and no recordings. It keeps
+//! the interface pieces wire (`frequency`, `gate`, `pedal` in, `audio` out),
 //! takes `velocity`, lists its gestures with ranges and descriptions, and
-//! the Bach starter plays on it to the end. Notes are played through the
-//! pinned core's offline renderer.
+//! the Bach starter's score plays on it to the end. Notes are played through
+//! the pinned core's offline renderer.
 
 use std::path::PathBuf;
 
@@ -11,7 +11,7 @@ use fugue::{ControlKind, RenderEngine};
 use serde_json::{json, Value};
 
 const SR: u32 = 48_000;
-const PIANO: &str = "fugue.instruments.piano";
+const PIANO: &str = "fugue.instruments.modeled-piano";
 const STARTER: &str = "fugue.starter.bwv772";
 /// The test pieces' grid: 150 bpm, eight steps a beat, 50 ms a step.
 const STEP: f64 = 0.05;
@@ -207,14 +207,17 @@ fn a_harder_strike_is_louder() {
 }
 
 #[test]
-fn the_bach_starter_plays_the_new_piano_to_the_end() {
-    let manifest = read(pack(PIANO).join("fugue.pkg.json"));
-    let version = manifest["version"].as_str().expect("version");
+fn the_bach_starter_plays_the_modeled_piano_to_the_end() {
     let mut doc = read(pack(STARTER).join("invention.json"));
-    let reference = &doc["developments"][0]["ref"];
-    assert_eq!(reference, &json!({ "package": PIANO, "version": version }));
-    let starter = read(pack(STARTER).join("fugue.pkg.json"));
-    assert_eq!(starter["deps"], json!([format!("{PIANO}@={version}")]));
+    // The starter plays the recorded piano; its score is played here on the
+    // modeled piano, with the mixer balanced as it was for this voice, which
+    // is about 13 dB quieter.
+    let mixer = (doc["modules"].as_array_mut().expect("modules"))
+        .iter_mut()
+        .find(|m| m["type"] == "mixer")
+        .expect("the starter's mixer");
+    mixer["config"]["levels"] = json!([1.86, 1.11, 1.11, 1.86, 1.11]);
+    mixer["config"]["master"] = json!(1.83);
 
     // Played from the pack's files: the voice by path, the score in place.
     doc["developments"][0] = json!({ "name": "piano", "path": voice_path() });

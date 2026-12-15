@@ -19,7 +19,7 @@
     "in-graph-agent"
   ],
   "deps": [
-    "fugue.instruments.piano@=2026.12.2"
+    "fugue.instruments.modeled-piano@=2026.12.0"
   ],
   "entry": {
     "invention": "invention.json"
