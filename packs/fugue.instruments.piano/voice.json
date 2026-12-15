@@ -12,7 +12,7 @@
         "description": "One key of a piano: the damper pedal, the felt hammer and the strings it strikes. Puts out what the strings bring the bridge, and the hammer's blow, scaled by key to where a soundboard answers it most.",
         "modules": [
           { "id": "sus", "type": "sustain" },
-          { "id": "strings", "type": "struck_string", "config": { "decay": 0.55 } },
+          { "id": "strings", "type": "struck_string", "config": { "decay": 0.55, "release": 0.15 } },
           { "id": "blow_by_key", "type": "curve", "config": { "axis": "pitch", "points": [[36, 0.64], [48, 0.64], [60, 1.0], [72, 0.84], [84, 0.8], [96, 0.16]] } },
           { "id": "blow", "type": "vca" }
         ],
@@ -62,7 +62,7 @@
           { "id": "air", "type": "filter", "config": { "filter_type": "highshelf", "cutoff": 3000.0, "boost": 8.0 } },
           { "id": "below_hearing", "type": "filter", "config": { "filter_type": "highpass", "cutoff": 25.0 } },
           { "id": "trim", "type": "gain", "config": { "decibels": -4.2 } },
-          { "id": "mix", "type": "mixer", "config": { "channel_count": 2, "levels": [0.0, 1.0], "master": 1.414 } }
+          { "id": "mix", "type": "mixer", "config": { "channel_count": 2, "levels": [0.0, 1.0], "master": 0.8 } }
         ],
         "connections": [
           { "from": "blow", "from_port": "audio", "to": "mode_64", "to_port": "audio" },
@@ -114,7 +114,7 @@
   "controls": [
     { "name": "hardness", "module": "voices", "control": "hardness", "range": { "min": 0.0, "max": 0.6 }, "description": "How hard the hammers' felt is, read at each strike: soft and round at 0, a concert grand's at 0.5, harder and brighter at 0.6" },
     { "name": "detune", "module": "voices", "control": "detune", "range": { "min": 0.0, "max": 25.0 }, "unit": "cents", "description": "How far a key's three strings are spread, read at each strike, in cents either side: one pure tone at 0, a live chorus near 1, an old upright's beating past 5" },
-    { "name": "decay", "module": "voices", "control": "decay", "range": { "min": 0.0, "max": 1.0 }, "description": "How long notes ring: a quarter as long at 0, four times as long at 1. Moves ringing notes" },
+    { "name": "decay", "module": "voices", "control": "decay", "range": { "min": 0.0, "max": 1.0 }, "description": "How long notes ring: a fifth as long at 0, five times as long at 1. Moves ringing notes" },
     { "name": "brightness", "module": "voices", "control": "brightness", "range": { "min": 0.0, "max": 1.0 }, "description": "How bright notes stay as they ring: the upper partials die fast at 0 and last at 1. Moves ringing notes" },
     { "name": "mute", "module": "voices", "control": "mute", "range": { "min": 0.0, "max": 1.0 }, "description": "How much felt rests on the strings even while keys are held: open at 0, short and dull at 1. Moves ringing notes" },
     { "name": "release", "module": "voices", "control": "release", "range": { "min": 0.05, "max": 10.0 }, "unit": "s", "description": "Seconds the dampers take to silence a released key; at 10 there are no dampers and released notes ring on" },

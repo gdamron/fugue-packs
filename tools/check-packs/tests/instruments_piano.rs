@@ -221,12 +221,24 @@ fn the_bach_starter_plays_the_new_piano_to_the_end() {
     let score = pack(STARTER).join(doc["assets"]["score"]["path"].as_str().expect("score"));
     doc["assets"]["score"]["path"] = json!(score.to_string_lossy());
     // 704 steps at eight a beat and 90 bpm: 58.7 s.
-    let x = render(&doc, 59.0);
-    assert!(x.iter().all(|s| s.is_finite()));
-    let peak = x.iter().fold(0.0f32, |m, s| m.max(s.abs()));
-    assert!(peak < 10f32.powf(-1.0 / 20.0), "peaks at {peak}");
+    let mut engine = engine(&doc);
+    let mut out = vec![0.0f32; (59.0 * f64::from(SR)) as usize * 2];
+    engine.render_interleaved(&mut out).expect("renders");
+    // What the voices put out, before the device silences or clamps it.
+    let levels = engine.take_levels().expect("levels");
+    assert_eq!(levels.non_finite_samples, 0, "{levels:?}");
+    assert_eq!(levels.left_overs + levels.right_overs, 0, "{levels:?}");
+    let under = 10f32.powf(-1.0 / 20.0);
+    assert!(
+        levels.left_peak.max(levels.right_peak) < under,
+        "{levels:?}"
+    );
+    let x: Vec<f32> = out.chunks(2).map(|f| 0.5 * (f[0] + f[1])).collect();
     for second in 1..58 {
         let level = level_at(&x, f64::from(second));
         assert!(level > -60.0, "{second} s: {level} dB");
     }
+    // The closing chord, struck at step 672 (56 s), sounds.
+    let chord = level_at(&x, 672.0 / 12.0 + 0.1) - level_at(&x, 672.0 / 12.0 - 0.05);
+    assert!(chord > 3.0, "the closing chord adds {chord} dB");
 }
