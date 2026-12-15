@@ -96,13 +96,11 @@
   ],
   "modules": [
     { "id": "voices", "type": "piano_strings", "config": { "voice_count": 8, "reuse_pitch": true } },
-    { "id": "board", "type": "soundboard", "config": { "body": 1.0 } },
-    { "id": "level", "type": "gain", "config": { "decibels": 5.0 } }
+    { "id": "board", "type": "soundboard", "config": { "body": 1.0 } }
   ],
   "connections": [
     { "from": "voices", "from_port": "audio", "to": "board", "to_port": "strings" },
-    { "from": "voices", "from_port": "blow", "to": "board", "to_port": "blow" },
-    { "from": "board", "from_port": "audio", "to": "level", "to_port": "audio" }
+    { "from": "voices", "from_port": "blow", "to": "board", "to_port": "blow" }
   ],
   "inputs": [
     { "name": "frequency", "to": "voices", "to_port": "frequency" },
@@ -111,7 +109,7 @@
     { "name": "pedal", "to": "voices", "to_port": "pedal" }
   ],
   "outputs": [
-    { "name": "audio", "from": "level", "from_port": "audio" }
+    { "name": "audio", "from": "board", "from_port": "audio" }
   ],
   "controls": [
     { "name": "hardness", "module": "voices", "control": "hardness", "range": { "min": 0.0, "max": 0.6 }, "description": "How hard the hammers' felt is, read at each strike: soft and round at 0, a concert grand's at 0.5, harder and brighter at 0.6" },
