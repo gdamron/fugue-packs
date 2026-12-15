@@ -62,7 +62,7 @@
           { "id": "air", "type": "filter", "config": { "filter_type": "highshelf", "cutoff": 3000.0, "boost": 8.0 } },
           { "id": "below_hearing", "type": "filter", "config": { "filter_type": "highpass", "cutoff": 25.0 } },
           { "id": "trim", "type": "gain", "config": { "decibels": -4.2 } },
-          { "id": "mix", "type": "mixer", "config": { "channel_count": 2, "levels": [0.0, 1.0], "master": 0.8 } }
+          { "id": "mix", "type": "mixer", "config": { "channel_count": 2, "levels": [0.0, 1.0], "master": 0.56 } }
         ],
         "connections": [
           { "from": "blow", "from_port": "audio", "to": "mode_64", "to_port": "audio" },
