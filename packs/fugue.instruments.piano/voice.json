@@ -1,0 +1,239 @@
+{
+  "version": "1.0.0",
+  "title": "Piano",
+  "description": "A Yamaha C5 grand piano, recorded: each key plays a recording of the nearest sampled note, soft, medium or loud by how hard it is struck. The sustain pedal holds notes after their keys are let go. A velocity of 0 plays at full strength, as an unpatched velocity does, so leave a silent step out rather than striking it at 0.",
+  "modules": [
+    {
+      "id": "sus",
+      "type": "sustain"
+    },
+    {
+      "id": "touch",
+      "type": "curve",
+      "config": {
+        "points": [
+          [0.0, 1.0],
+          [1e-06, 0.0794],
+          [0.1, 0.0794],
+          [0.2, 0.1122],
+          [0.3, 0.1585],
+          [0.4, 0.1679],
+          [0.5, 0.2371],
+          [0.6, 0.335],
+          [0.7, 0.3548],
+          [0.8, 0.5012],
+          [0.9, 0.7079],
+          [1.0, 1.0]
+        ]
+      }
+    },
+    {
+      "id": "strings",
+      "type": "sample_instrument",
+      "config": {
+        "voice_count": 16,
+        "release": 0.5,
+        "zones": [
+          { "root_note": 21, "key_range": [0, 22], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A0v4.flac", "level": 0.8106 },
+          { "root_note": 24, "key_range": [23, 25], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C1v4.flac", "level": 0.6281 },
+          { "root_note": 27, "key_range": [26, 28], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds1v4.flac", "level": 0.788 },
+          { "root_note": 30, "key_range": [29, 31], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs1v4.flac", "level": 0.6983 },
+          { "root_note": 33, "key_range": [32, 34], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A1v4.flac", "level": 0.7105 },
+          { "root_note": 36, "key_range": [35, 37], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C2v4.flac", "level": 0.7935 },
+          { "root_note": 39, "key_range": [38, 40], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds2v4.flac", "level": 0.7056 },
+          { "root_note": 42, "key_range": [41, 43], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs2v4.flac", "level": 0.8106 },
+          { "root_note": 45, "key_range": [44, 46], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A2v4.flac", "level": 0.7525 },
+          { "root_note": 48, "key_range": [47, 49], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C3v4.flac", "level": 0.7295 },
+          { "root_note": 51, "key_range": [50, 52], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds3v4.flac", "level": 0.6252 },
+          { "root_note": 54, "key_range": [53, 55], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs3v4.flac", "level": 0.9984 },
+          { "root_note": 57, "key_range": [56, 58], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A3v4.flac", "level": 1.2003 },
+          { "root_note": 60, "key_range": [59, 61], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C4v4.flac", "level": 0.6343 },
+          { "root_note": 63, "key_range": [62, 64], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds4v4.flac", "level": 0.8115 },
+          { "root_note": 66, "key_range": [65, 67], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs4v4.flac", "level": 0.7418 },
+          { "root_note": 69, "key_range": [68, 70], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A4v4.flac", "level": 0.8004 },
+          { "root_note": 72, "key_range": [71, 73], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C5v4.flac", "level": 0.8929 },
+          { "root_note": 75, "key_range": [74, 76], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds5v4.flac", "level": 0.8106 },
+          { "root_note": 78, "key_range": [77, 79], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs5v4.flac", "level": 0.6506 },
+          { "root_note": 81, "key_range": [80, 82], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A5v4.flac", "level": 0.8923 },
+          { "root_note": 84, "key_range": [83, 85], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C6v4.flac", "level": 1.1482 },
+          { "root_note": 87, "key_range": [86, 88], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds6v4.flac", "level": 0.9006 },
+          { "root_note": 90, "key_range": [89, 91], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs6v4.flac", "level": 0.9048 },
+          { "root_note": 93, "key_range": [92, 94], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A6v4.flac", "level": 0.8985 },
+          { "root_note": 96, "key_range": [95, 97], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C7v4.flac", "level": 1.2332 },
+          { "root_note": 99, "key_range": [98, 100], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds7v4.flac", "level": 1.95 },
+          { "root_note": 102, "key_range": [101, 103], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs7v4.flac", "level": 1.0105 },
+          { "root_note": 105, "key_range": [104, 106], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A7v4.flac", "level": 1.752 },
+          { "root_note": 108, "key_range": [107, 127], "velocity_range": [0.0, 0.1631], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C8v4.flac", "level": 1.1456 },
+          { "root_note": 21, "key_range": [0, 22], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A0v10.flac", "level": 0.4887 },
+          { "root_note": 24, "key_range": [23, 25], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C1v10.flac", "level": 0.4662 },
+          { "root_note": 27, "key_range": [26, 28], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds1v10.flac", "level": 0.4545 },
+          { "root_note": 30, "key_range": [29, 31], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs1v10.flac", "level": 0.4447 },
+          { "root_note": 33, "key_range": [32, 34], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A1v10.flac", "level": 0.4932 },
+          { "root_note": 36, "key_range": [35, 37], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C2v10.flac", "level": 0.4932 },
+          { "root_note": 39, "key_range": [38, 40], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds2v10.flac", "level": 0.4932 },
+          { "root_note": 42, "key_range": [41, 43], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs2v10.flac", "level": 0.482 },
+          { "root_note": 45, "key_range": [44, 46], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A2v10.flac", "level": 0.4932 },
+          { "root_note": 48, "key_range": [47, 49], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C3v10.flac", "level": 0.4391 },
+          { "root_note": 51, "key_range": [50, 52], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds3v10.flac", "level": 0.435 },
+          { "root_note": 54, "key_range": [53, 55], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs3v10.flac", "level": 0.5483 },
+          { "root_note": 57, "key_range": [56, 58], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A3v10.flac", "level": 0.6669 },
+          { "root_note": 60, "key_range": [59, 61], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C4v10.flac", "level": 0.4018 },
+          { "root_note": 63, "key_range": [62, 64], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds4v10.flac", "level": 0.4938 },
+          { "root_note": 66, "key_range": [65, 67], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs4v10.flac", "level": 0.4582 },
+          { "root_note": 69, "key_range": [68, 70], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A4v10.flac", "level": 0.4624 },
+          { "root_note": 72, "key_range": [71, 73], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C5v10.flac", "level": 0.6019 },
+          { "root_note": 75, "key_range": [74, 76], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds5v10.flac", "level": 0.5242 },
+          { "root_note": 78, "key_range": [77, 79], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs5v10.flac", "level": 0.4571 },
+          { "root_note": 81, "key_range": [80, 82], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A5v10.flac", "level": 0.5159 },
+          { "root_note": 84, "key_range": [83, 85], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C6v10.flac", "level": 0.4932 },
+          { "root_note": 87, "key_range": [86, 88], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds6v10.flac", "level": 0.4514 },
+          { "root_note": 90, "key_range": [89, 91], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs6v10.flac", "level": 0.4932 },
+          { "root_note": 93, "key_range": [92, 94], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A6v10.flac", "level": 0.52 },
+          { "root_note": 96, "key_range": [95, 97], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C7v10.flac", "level": 0.5869 },
+          { "root_note": 99, "key_range": [98, 100], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds7v10.flac", "level": 0.6413 },
+          { "root_note": 102, "key_range": [101, 103], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs7v10.flac", "level": 0.5875 },
+          { "root_note": 105, "key_range": [104, 106], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A7v10.flac", "level": 0.6808 },
+          { "root_note": 108, "key_range": [107, 127], "velocity_range": [0.1631, 0.3447], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C8v10.flac", "level": 0.6848 },
+          { "root_note": 21, "key_range": [0, 22], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A0v15.flac", "level": 0.3059 },
+          { "root_note": 24, "key_range": [23, 25], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C1v15.flac", "level": 0.3059 },
+          { "root_note": 27, "key_range": [26, 28], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds1v15.flac", "level": 0.3059 },
+          { "root_note": 30, "key_range": [29, 31], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs1v15.flac", "level": 0.3059 },
+          { "root_note": 33, "key_range": [32, 34], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A1v15.flac", "level": 0.3059 },
+          { "root_note": 36, "key_range": [35, 37], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C2v15.flac", "level": 0.3059 },
+          { "root_note": 39, "key_range": [38, 40], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds2v15.flac", "level": 0.3059 },
+          { "root_note": 42, "key_range": [41, 43], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs2v15.flac", "level": 0.3059 },
+          { "root_note": 45, "key_range": [44, 46], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A2v15.flac", "level": 0.3059 },
+          { "root_note": 48, "key_range": [47, 49], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C3v15.flac", "level": 0.2777 },
+          { "root_note": 51, "key_range": [50, 52], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds3v15.flac", "level": 0.2761 },
+          { "root_note": 54, "key_range": [53, 55], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs3v15.flac", "level": 0.3214 },
+          { "root_note": 57, "key_range": [56, 58], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A3v15.flac", "level": 0.352 },
+          { "root_note": 60, "key_range": [59, 61], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C4v15.flac", "level": 0.2661 },
+          { "root_note": 63, "key_range": [62, 64], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds4v15.flac", "level": 0.3083 },
+          { "root_note": 66, "key_range": [65, 67], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs4v15.flac", "level": 0.2989 },
+          { "root_note": 69, "key_range": [68, 70], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A4v15.flac", "level": 0.3274 },
+          { "root_note": 72, "key_range": [71, 73], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C5v15.flac", "level": 0.3464 },
+          { "root_note": 75, "key_range": [74, 76], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds5v15.flac", "level": 0.2822 },
+          { "root_note": 78, "key_range": [77, 79], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs5v15.flac", "level": 0.2904 },
+          { "root_note": 81, "key_range": [80, 82], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A5v15.flac", "level": 0.3492 },
+          { "root_note": 84, "key_range": [83, 85], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C6v15.flac", "level": 0.3059 },
+          { "root_note": 87, "key_range": [86, 88], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds6v15.flac", "level": 0.2972 },
+          { "root_note": 90, "key_range": [89, 91], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs6v15.flac", "level": 0.3059 },
+          { "root_note": 93, "key_range": [92, 94], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A6v15.flac", "level": 0.2955 },
+          { "root_note": 96, "key_range": [95, 97], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C7v15.flac", "level": 0.2975 },
+          { "root_note": 99, "key_range": [98, 100], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Ds7v15.flac", "level": 0.335 },
+          { "root_note": 102, "key_range": [101, 103], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/Fs7v15.flac", "level": 0.3101 },
+          { "root_note": 105, "key_range": [104, 106], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/A7v15.flac", "level": 0.2908 },
+          { "root_note": 108, "key_range": [107, 127], "velocity_range": [0.3447, 1.0], "asset": "fugue.samples.salamander-grand@=2026.12.0:samples/C8v15.flac", "level": 0.3073 }
+        ]
+      }
+    },
+    {
+      "id": "left",
+      "type": "gain",
+      "config": {
+        "decibels": 10.29
+      }
+    },
+    {
+      "id": "right",
+      "type": "gain",
+      "config": {
+        "decibels": 10.29
+      }
+    },
+    {
+      "id": "mono",
+      "type": "mixer",
+      "config": {
+        "channel_count": 2,
+        "levels": [0.7071, 0.7071],
+        "pans": [0.0, 0.0],
+        "master": 1.0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "sus",
+      "from_port": "gate",
+      "to": "strings",
+      "to_port": "gate"
+    },
+    {
+      "from": "touch",
+      "from_port": "value",
+      "to": "strings",
+      "to_port": "velocity"
+    },
+    {
+      "from": "strings",
+      "from_port": "audio_left",
+      "to": "left",
+      "to_port": "audio"
+    },
+    {
+      "from": "strings",
+      "from_port": "audio_right",
+      "to": "right",
+      "to_port": "audio"
+    },
+    {
+      "from": "left",
+      "from_port": "audio",
+      "to": "mono",
+      "to_port": "audio.0"
+    },
+    {
+      "from": "right",
+      "from_port": "audio",
+      "to": "mono",
+      "to_port": "audio.1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "frequency",
+      "to": "strings",
+      "to_port": "frequency"
+    },
+    {
+      "name": "gate",
+      "to": "sus",
+      "to_port": "gate"
+    },
+    {
+      "name": "velocity",
+      "to": "touch",
+      "to_port": "value"
+    },
+    {
+      "name": "pedal",
+      "to": "sus",
+      "to_port": "pedal"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "audio",
+      "from": "mono",
+      "from_port": "audio_left"
+    },
+    {
+      "name": "audio_left",
+      "from": "left",
+      "from_port": "audio"
+    },
+    {
+      "name": "audio_right",
+      "from": "right",
+      "from_port": "audio"
+    }
+  ],
+  "controls": [
+    {
+      "name": "release",
+      "module": "strings",
+      "control": "release"
+    }
+  ]
+}

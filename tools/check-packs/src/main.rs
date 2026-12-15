@@ -271,6 +271,23 @@ fn check_sample_pack_entry(
 ) -> Result<(), String> {
     let samples = sample_pack::parse_path(entry_path)
         .map_err(|error| format!("{}: {}: {error}", manifest.id, entry_path.display()))?;
+    // A hash-pinned pack is published as its own package and fetched from
+    // the sample CDN; its audio lives there and never in this repository.
+    if sample_pack::pinned::pinned(&samples) {
+        sample_pack::pinned::check(&samples, manifest.entry.path())
+            .map_err(|error| format!("{}: {error}", manifest.id))?;
+        if let Some(file) = samples
+            .files
+            .iter()
+            .find(|file| pack_root.join(&file.path).exists())
+        {
+            return Err(format!(
+                "{}: sample `{}` is hash-pinned and published with the package; it must not be in the repository",
+                manifest.id, file.path
+            ));
+        }
+        return Ok(());
+    }
     for file in &samples.files {
         let file_path = pack_root.join(&file.path);
         let canonical_file = file_path.canonicalize().map_err(|error| {

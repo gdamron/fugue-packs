@@ -1,0 +1,22 @@
+{
+  "id": "fugue.instruments.piano",
+  "version": "2026.12.3",
+  "kind": "development",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Grant Damron"
+    }
+  ],
+  "description": "A grand piano, recorded: every key, soft to loud by how hard it is struck, with a sustain pedal, for melodies, chords and whole pieces. Plays the Salamander Grand Piano V3 by Alexander Holm (CC BY 3.0), a Yamaha C5 sampled at three dynamics, from the fugue.samples.salamander-grand package.",
+  "targets": [
+    "external-agent",
+    "in-graph-agent"
+  ],
+  "deps": [
+    "fugue.samples.salamander-grand@=2026.12.0"
+  ],
+  "entry": {
+    "development": "voice.json"
+  }
+}

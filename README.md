@@ -103,9 +103,12 @@ against the piece's intent, and proposes one change.
 
 ## Release musical content
 
-`fugue.instruments.modeled-piano`, `fugue.instruments.marimba`,
-`fugue.instruments.vibraphone`, `fugue.instruments.pluck`, and
-`fugue.instruments.pad` are the reusable instruments bundled with the daemon.
+`fugue.instruments.piano`, `fugue.instruments.modeled-piano`,
+`fugue.instruments.marimba`, `fugue.instruments.vibraphone`,
+`fugue.instruments.pluck`, and `fugue.instruments.pad` are the reusable
+instruments bundled with the daemon. The piano plays recordings, the
+Salamander Grand Piano V3 in `fugue.samples.salamander-grand`, a hash-pinned
+sample pack whose audio is published with its package rather than kept here.
 The modeled piano is eight voices of core's `struck_string` behind
 `sustain`, into a soundboard made of `filter` modes that the hammers' blow
 also rings.
