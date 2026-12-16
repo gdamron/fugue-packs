@@ -1,0 +1,19 @@
+{
+  "id": "fugue.instruments.modeled-piano",
+  "version": "2026.12.0",
+  "kind": "development",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Grant Damron"
+    }
+  ],
+  "description": "A piano built from hammers and strings that you can reshape as it plays: harder or softer hammers, strings spread out of tune, notes that ring longer or shorter, brighter or duller, muted, cut off quickly or left ringing, and more or less of the wooden body. Modeled, with no recordings: felt hammers strike stiff strings, three to a key, with dampers, a sustain pedal and a soundboard, louder and brighter as it is struck harder.",
+  "targets": [
+    "external-agent",
+    "in-graph-agent"
+  ],
+  "entry": {
+    "development": "voice.json"
+  }
+}

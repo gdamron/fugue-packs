@@ -36,14 +36,19 @@ cargo run --locked --manifest-path tools/check-packs/Cargo.toml -- .
 ```
 
 The checker validates every manifest with the Fugue library, verifies package
-layout and entry paths, and checks the top-level registry stub. CI also runs the
+layout and entry paths, and checks the top-level registry index. CI also runs the
 checker's unit tests, formatting, and Clippy.
 
-## Registry stub
+## Registry index
 
-`index.json` intentionally contains an empty `packages` array. Package
-versions, git references, and integrity hashes will be published there once
-the installer can address individual packages in this monorepo.
+`index.json` lists packages that are fetched from outside the repository.
+Today that is one sample pack, `fugue.samples.salamander-grand@2026.12.0`,
+whose recordings are served apart from the repository; its `source` reads
+`samples:<id>@<version>`. The checker refuses a `samples:` entry unless its
+source names the entry's own id and version and this repository holds a sample
+pack with that id and version. Versions, git references and integrity hashes
+for the other packages will be published there once the installer can address
+individual packages in this monorepo.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) before proposing a pack and
 [LICENSING.md](LICENSING.md) for the repository's licensing model.
@@ -103,10 +108,13 @@ against the piece's intent, and proposes one change.
 
 ## Release musical content
 
-`fugue.instruments.piano`, `fugue.instruments.marimba`,
-`fugue.instruments.vibraphone`, `fugue.instruments.pluck`, and
-`fugue.instruments.pad` are the reusable instruments bundled with the daemon.
-The piano is modeled: eight voices of core's `struck_string` behind
+`fugue.instruments.piano`, `fugue.instruments.modeled-piano`,
+`fugue.instruments.marimba`, `fugue.instruments.vibraphone`,
+`fugue.instruments.pluck`, and `fugue.instruments.pad` are the reusable
+instruments bundled with the daemon. The piano plays recordings, the
+Salamander Grand Piano V3 in `fugue.samples.salamander-grand`, a hash-pinned
+sample pack whose audio is published with its package rather than kept here.
+The modeled piano is eight voices of core's `struck_string` behind
 `sustain`, into a soundboard made of `filter` modes that the hammers' blow
 also rings.
 `fugue.effects.stereo-delay`, `fugue.effects.ping-pong-delay` and

@@ -326,6 +326,49 @@ fn rejects_sample_pack_with_missing_listed_file() {
         .contains("does not exist"));
 }
 
+/// One file pinned by hash and size: published with the package, not here.
+const PINNED_SAMPLES: &str = r#"{
+    "license": "CC0-1.0",
+    "sample_rate": [48000],
+    "files": [{ "path": "samples/pulse.wav", "size": 4,
+                "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }]
+}"#;
+
+fn write_pinned_pack(root: &Path, samples_json: &str) -> PathBuf {
+    write_sample_pack(root, "fugue.test.pinned", samples_json);
+    let pack = root.join("packs/fugue.test.pinned");
+    fs::remove_dir_all(pack.join("samples")).unwrap();
+    pack
+}
+
+#[test]
+fn accepts_a_hash_pinned_sample_pack_without_its_audio() {
+    let root = repository();
+    write_pinned_pack(root.path(), PINNED_SAMPLES);
+    assert_eq!(check_repository(root.path()).unwrap().count, 1);
+}
+
+#[test]
+fn rejects_a_hash_pinned_sample_pack_whose_audio_is_committed() {
+    let root = repository();
+    let pack = write_pinned_pack(root.path(), PINNED_SAMPLES);
+    fs::create_dir_all(pack.join("samples")).unwrap();
+    fs::write(pack.join("samples/pulse.wav"), b"RIFF").unwrap();
+    assert!(check_repository(root.path())
+        .unwrap_err()
+        .contains("`samples/pulse.wav` is hash-pinned"));
+}
+
+#[test]
+fn rejects_a_hash_pinned_sample_pack_with_a_path_a_fetch_cannot_write() {
+    let root = repository();
+    let unsafe_path = PINNED_SAMPLES.replace("samples/pulse.wav", "samples/D#1.wav");
+    write_pinned_pack(root.path(), &unsafe_path);
+    let error = check_repository(root.path()).unwrap_err();
+    assert!(error.contains("fugue.test.pinned"), "{error}");
+    assert!(error.contains("samples/D#1.wav"), "{error}");
+}
+
 #[test]
 fn rejects_registry_without_packages_array() {
     let root = repository();

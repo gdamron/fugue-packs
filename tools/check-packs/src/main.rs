@@ -9,6 +9,7 @@ use fugue::pkg::{self, sample_pack, EntrySpec, PackageManifest, PackageProvider}
 use semver::Version;
 use serde_json::Value;
 
+mod index;
 mod skill_links;
 
 fn main() {
@@ -47,7 +48,7 @@ struct Checked {
 }
 
 fn check_repository(root: &Path) -> Result<Checked, String> {
-    check_index(&root.join("index.json"))?;
+    index::check_index(root)?;
 
     let packs_dir = root.join("packs");
     let mut directories = fs::read_dir(&packs_dir)
@@ -137,23 +138,6 @@ impl PackageProvider for RepositoryPacks {
         let manifest = self.0.get(id).ok_or_else(|| format!("no pack `{id}`"))?;
         Ok((manifest.clone(), ()))
     }
-}
-
-fn check_index(path: &Path) -> Result<(), String> {
-    let bytes =
-        fs::read(path).map_err(|error| format!("cannot read {}: {error}", path.display()))?;
-    let index: Value = serde_json::from_slice(&bytes)
-        .map_err(|error| format!("{} is not valid JSON: {error}", path.display()))?;
-    if !index
-        .get("packages")
-        .is_some_and(serde_json::Value::is_array)
-    {
-        return Err(format!(
-            "{} must contain a top-level `packages` array",
-            path.display()
-        ));
-    }
-    Ok(())
 }
 
 /// Check a pack's entry, returning warnings that do not fail the check.
@@ -271,6 +255,24 @@ fn check_sample_pack_entry(
 ) -> Result<(), String> {
     let samples = sample_pack::parse_path(entry_path)
         .map_err(|error| format!("{}: {}: {error}", manifest.id, entry_path.display()))?;
+    // A hash-pinned pack is published as its own package and downloaded
+    // from wherever that package is served; its audio lives there and never
+    // in this repository.
+    if sample_pack::pinned::pinned(&samples) {
+        sample_pack::pinned::check(&samples, manifest.entry.path())
+            .map_err(|error| format!("{}: {error}", manifest.id))?;
+        if let Some(file) = samples
+            .files
+            .iter()
+            .find(|file| pack_root.join(&file.path).exists())
+        {
+            return Err(format!(
+                "{}: sample `{}` is hash-pinned and published with the package; it must not be in the repository",
+                manifest.id, file.path
+            ));
+        }
+        return Ok(());
+    }
     for file in &samples.files {
         let file_path = pack_root.join(&file.path);
         let canonical_file = file_path.canonicalize().map_err(|error| {

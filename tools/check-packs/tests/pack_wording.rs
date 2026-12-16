@@ -248,5 +248,5 @@ fn an_instrument_or_effect_description_opens_with_what_you_hear() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 13, "five instruments and eight effects");
+    assert_eq!(checked, 14, "six instruments and eight effects");
 }
