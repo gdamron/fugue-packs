@@ -208,7 +208,7 @@
     },
     {
       "name": "pedal",
-      "to": "sus",
+      "to": "strings",
       "to_port": "pedal"
     }
   ],

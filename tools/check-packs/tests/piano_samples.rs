@@ -278,6 +278,138 @@ fn a_released_note_fades_without_a_click_and_the_pedal_holds_it() {
     assert!(rms(&held[9 * sr / 4..]) < 1e-4, "the pedal lets it go");
 }
 
+/// C4 then E4, half a second apart, each key held a quarter second, at
+/// velocity 0.3, under a pedal that lifts at `lift` seconds; the left
+/// output for `seconds`.
+fn two_keys_under_the_pedal(lift: f64, seconds: f64) -> Vec<f32> {
+    let step = |note: i64| json!({ "note": note, "velocity": 0.3 });
+    let mut pattern = vec![step(0), step(4)];
+    pattern.resize(8, Value::Null);
+    let modules = vec![
+        json!({ "id": "key", "type": "clock", "config": { "bpm": 120.0 } }),
+        json!({ "id": "pitch", "type": "step_sequencer", "config": { "root_note": 60,
+                "step_count": 8, "gate_length": 0.5, "pattern": pattern } }),
+        json!({ "id": "foot", "type": "clock",
+                "config": { "bpm": 2.0, "gate_length": lift / 30.0 } }),
+        json!({ "id": "piano", "type": "piano" }),
+        json!({ "id": "dac", "type": "dac", "config": { "soft_clip": false } }),
+    ];
+    let connections = vec![
+        conn("key", "beat", "pitch", "clock"),
+        conn("pitch", "frequency", "piano", "frequency"),
+        conn("pitch", "gate", "piano", "gate"),
+        conn("pitch", "velocity", "piano", "velocity"),
+        conn("foot", "beat", "piano", "pedal"),
+        conn("piano", "audio", "dac", "audio"),
+    ];
+    let voice = packs().join(PIANO).join("voice.json");
+    let doc = json!({ "version": "1.0.0", "modules": modules, "connections": connections,
+        "developments": [{ "name": "piano", "path": voice.to_string_lossy() }] });
+    let mut engine = RenderEngine::new(SR);
+    engine.load_json(&doc.to_string()).expect("the piano loads");
+    let mut out = vec![0.0f32; 2 * (seconds * f64::from(SR)) as usize];
+    for chunk in out.chunks_mut(1024) {
+        engine.render_interleaved(chunk).expect("renders");
+    }
+    out.iter().step_by(2).copied().collect()
+}
+
+/// The level of `hz` in `signal`, under a Hann window.
+fn level_at(signal: &[f32], hz: f64) -> f64 {
+    let n = signal.len() as f64;
+    let (mut re, mut im) = (0.0, 0.0);
+    for (i, x) in signal.iter().enumerate() {
+        let window = 0.5 - 0.5 * (TAU * i as f64 / n).cos();
+        let phase = TAU * hz * i as f64 / f64::from(SR);
+        re += f64::from(*x) * window * phase.cos();
+        im -= f64::from(*x) * window * phase.sin();
+    }
+    (re * re + im * im).sqrt() / n
+}
+
+#[test]
+fn two_keys_under_the_pedal_both_ring_and_both_release_as_it_lifts() {
+    let at = |seconds: f64| (seconds * f64::from(SR)) as usize;
+    let db = |x: f64| 20.0 * x.log10();
+    let level =
+        |x: &[f32], from: f64, note: f64| db(level_at(&x[at(from)..at(from + 0.25)], hz(note)));
+    let out = two_keys_under_the_pedal(2.0, 3.0);
+    let later = two_keys_under_the_pedal(2.75, 3.0);
+    // Each soft stand-in fades about 8.7 dB a second; allow 1.5 dB more.
+    let fade = |seconds: f64| 8.7 * seconds + 1.5;
+    let c4_alone = level(&out, 0.25, 60.0);
+    let e4_struck = level(&out, 0.6, 64.0);
+    assert!(
+        c4_alone > -60.0 && e4_struck > -60.0,
+        "both keys sound: {c4_alone}, {e4_struck}"
+    );
+    // Both ring up to each lift, the last window ending on it.
+    for (render, lift) in [(&out, 2.0), (&later, 2.75)] {
+        for t in [1.0, lift - 0.25] {
+            let c4 = level(render, t, 60.0);
+            let e4 = level(render, t, 64.0);
+            assert!(
+                c4 > c4_alone - fade(t - 0.25),
+                "C4 let go by {t} s (lift {lift} s): {c4} against {c4_alone}"
+            );
+            assert!(
+                e4 > e4_struck - fade(t - 0.6),
+                "E4 let go by {t} s (lift {lift} s): {e4} against {e4_struck}"
+            );
+        }
+    }
+    // The lift lets both go: silent after it, still ringing where the
+    // pedal stays down longer.
+    assert!(
+        rms(&out[at(2.6)..at(2.75)]) < 1e-4,
+        "the pedal lets both go"
+    );
+    assert!(
+        rms(&later[at(2.6)..at(2.75)]) > 1e-3,
+        "only the lift lets them go"
+    );
+}
+
+#[test]
+fn any_gate_above_zero_strikes_a_key() {
+    let voice = packs().join(PIANO).join("voice.json");
+    for gate in [0.3, 5e-7, 0.0] {
+        // The clock's beat, scaled to `gate`.
+        let doc = json!({ "version": "1.0.0",
+            "modules": [
+                { "id": "key", "type": "clock", "config": { "bpm": 2.0, "gate_length": 0.5 / 30.0 } },
+                { "id": "pitch", "type": "step_sequencer", "config": { "root_note": 60,
+                  "step_count": 1, "pattern": [{ "note": 0 }] } },
+                { "id": "soft", "type": "curve", "config": { "points": [[0.0, 0.0], [1.0, gate]] } },
+                { "id": "piano", "type": "piano" },
+                { "id": "dac", "type": "dac", "config": { "soft_clip": false } }
+            ],
+            "connections": [
+                conn("key", "beat", "pitch", "clock"),
+                conn("pitch", "frequency", "piano", "frequency"),
+                conn("key", "beat", "soft", "value"),
+                conn("soft", "value", "piano", "gate"),
+                conn("piano", "audio", "dac", "audio")
+            ],
+            "developments": [{ "name": "piano", "path": voice.to_string_lossy() }] });
+        let mut engine = RenderEngine::new(SR);
+        engine.load_json(&doc.to_string()).expect("the piano loads");
+        let mut out = vec![0.0f32; 4 * SR as usize];
+        for chunk in out.chunks_mut(1024) {
+            engine.render_interleaved(chunk).expect("renders");
+        }
+        let left: Vec<f32> = out.iter().step_by(2).copied().collect();
+        let sr = SR as usize;
+        let sounding = rms(&left[sr / 10..sr / 2]);
+        if gate > 0.0 {
+            assert!(sounding > 1e-3, "a gate of {gate} strikes the key");
+        } else {
+            assert!(sounding < 1e-6, "a gate of 0 strikes nothing");
+        }
+        assert!(rms(&left[3 * sr / 2..]) < 1e-4, "a gate of {gate} lets go");
+    }
+}
+
 #[test]
 fn the_bach_starter_loads_and_plays_on_the_piano() {
     // Its own copy to import from: a render elsewhere in this binary may
