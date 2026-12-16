@@ -41,14 +41,32 @@ checker's unit tests, formatting, and Clippy.
 
 ## Registry index
 
-`index.json` lists packages that are fetched from outside the repository.
-Today that is one sample pack, `fugue.samples.salamander-grand@2026.12.0`,
-whose recordings are served apart from the repository; its `source` reads
-`samples:<id>@<version>`. The checker refuses a `samples:` entry unless its
-source names the entry's own id and version and this repository holds a sample
-pack with that id and version. Versions, git references and integrity hashes
-for the other packages will be published there once the installer can address
-individual packages in this monorepo.
+`registry/index.json` lists every pack version `fyug install <id>@<version>`
+can fetch. It is edited and reviewed here and published to
+`https://assets.fyug.fm/index.json`, which fyug reads. Each entry is exactly an
+`id`, an exact `version` and a `source` naming the entry's own package:
+
+- `packs:<id>@<version>` for a pack published from its files here, served at
+  `https://assets.fyug.fm/packs/<id>@<version>/`;
+- `samples:<id>@<version>` for a sample package, a pack with a
+  `tools/sample-sets/<id>.json` descriptor whose recordings are published
+  apart from the repository, served at
+  `https://assets.fyug.fm/samples/<id>@<version>/`.
+
+Published files never change, so neither does an entry. When a pack's version
+is raised, its new version gets a new entry and the earlier entry stays, so a
+piece pinned to the earlier version still installs. The checker fails when a
+pack's current version has no entry, an entry names a pack this repository
+does not hold (or a version newer than it holds), a version is not exact, an
+id and version are listed twice, or a source is not the entry's own.
+
+The root `index.json` is read by fyug releases that look the index up on
+GitHub. They cannot install a `packs:` source, so it holds only `samples:`
+entries the registry index also lists, and its entries never change either.
+
+Listing a version here does not publish it: fyug-product's publishing
+workflows upload the pack's files, then the index, which refuses to list a
+version whose files are not on the host.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) before proposing a pack and
 [LICENSING.md](LICENSING.md) for the repository's licensing model.

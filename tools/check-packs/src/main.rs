@@ -20,12 +20,14 @@ fn main() {
         std::process::exit(2);
     }
 
-    match check_repository(&root) {
+    let checked = check_repository(&root)
+        .and_then(|checked| index::check_indexes(&root, &checked.packs).map(|()| checked));
+    match checked {
         Ok(checked) => {
             for warning in &checked.warnings {
                 eprintln!("warning: {warning}");
             }
-            println!("validated {} pack manifests", checked.count);
+            println!("validated {} pack manifests", checked.packs.len());
         }
         Err(error) => {
             eprintln!("pack check failed: {error}");
@@ -43,13 +45,11 @@ const LOCK_FILES: [&str; 2] = [".catalog.lock", ".install.lock"];
 /// fixing that do not fail the check.
 #[derive(Debug)]
 struct Checked {
-    count: usize,
+    packs: BTreeMap<String, PackageManifest>,
     warnings: Vec<String>,
 }
 
 fn check_repository(root: &Path) -> Result<Checked, String> {
-    index::check_index(root)?;
-
     let packs_dir = root.join("packs");
     let mut directories = fs::read_dir(&packs_dir)
         .map_err(|error| format!("cannot read {}: {error}", packs_dir.display()))?
@@ -107,7 +107,7 @@ fn check_repository(root: &Path) -> Result<Checked, String> {
         }
     }
     Ok(Checked {
-        count: packs.0.len(),
+        packs: packs.0,
         warnings,
     })
 }

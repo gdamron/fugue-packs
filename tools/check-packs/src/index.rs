@@ -1,142 +1,231 @@
-//! The registry index: `index.json` holds a `packages` array. An entry whose
-//! `source` starts with `samples:` names a sample pack served apart from the
-//! repository, as `samples:<id>@<version>`. It must name its own entry's
-//! package, and the repository must hold that sample pack at that version, so
-//! the index never points at a package this repository does not describe.
+//! The registry index: what `fyug install <id>@<version>` can fetch.
+//!
+//! `registry/index.json` is the index as it is edited and reviewed; it is
+//! published to `https://assets.fyug.fm/index.json`. It holds a `packages`
+//! array of entries, each exactly `{"id", "version", "source"}`, where the
+//! source names the entry's own package: `samples:<id>@<version>` for a
+//! sample package (a pack with a `tools/sample-sets/<id>.json` descriptor,
+//! published from its recordings) and `packs:<id>@<version>` for any other
+//! pack (published from its files here).
+//!
+//! An entry is permanent once published, so the index only grows: every pack
+//! at its current version has an entry, and earlier versions keep theirs.
+//!
+//! The root `index.json` is read by fyug releases that look the index up on
+//! GitHub. Those releases cannot install a `packs:` source and resolve any
+//! id the index lists from it, so the root file holds only `samples:`
+//! entries the registry index also lists.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
+use fugue::pkg::{PackageKind, PackageManifest};
+use semver::Version;
 use serde_json::Value;
 
-const SAMPLES: &str = "samples:";
+/// The index as it is edited and published.
+pub(crate) const REGISTRY: &str = "registry/index.json";
+/// The index fyug releases read from GitHub.
+pub(crate) const ROOT: &str = "index.json";
 
-pub(crate) fn check_index(root: &Path) -> Result<(), String> {
-    let path = root.join("index.json");
+const PACKS: &str = "packs:";
+const SAMPLES: &str = "samples:";
+const KEYS: [&str; 3] = ["id", "version", "source"];
+
+/// One index entry.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct Entry {
+    id: String,
+    version: String,
+    source: String,
+}
+
+impl Entry {
+    fn named(&self) -> String {
+        format!("{}@{}", self.id, self.version)
+    }
+}
+
+/// Checks both index files against the repository's packs.
+pub(crate) fn check_indexes(
+    root: &Path,
+    packs: &BTreeMap<String, PackageManifest>,
+) -> Result<(), String> {
+    let registry = read(root, REGISTRY)?;
+    let held = read(root, ROOT)?;
+    check_registry(root, packs, &registry)?;
+    check_root(&held, &registry)?;
+    Ok(())
+}
+
+fn read(root: &Path, name: &str) -> Result<Vec<Entry>, String> {
+    // The index is a plain file at its own path, as it is published.
+    let mut on_path = root.to_path_buf();
+    for segment in name.split('/') {
+        on_path.push(segment);
+        if fs::symlink_metadata(&on_path).is_ok_and(|meta| meta.file_type().is_symlink()) {
+            return Err(format!(
+                "{name}: {} is a link; the index is a plain file",
+                on_path.display()
+            ));
+        }
+    }
+    let path = root.join(name);
     let bytes =
         fs::read(&path).map_err(|error| format!("cannot read {}: {error}", path.display()))?;
-    let index: Value = serde_json::from_slice(&bytes)
-        .map_err(|error| format!("{} is not valid JSON: {error}", path.display()))?;
-    let Some(entries) = index.get("packages").and_then(Value::as_array) else {
-        return Err(format!(
-            "{} must contain a top-level `packages` array",
-            path.display()
-        ));
+    parse(&bytes, name)
+}
+
+/// The entries of an index file, each exactly an id, a version and a source.
+pub(crate) fn parse(bytes: &[u8], name: &str) -> Result<Vec<Entry>, String> {
+    let index: Value = serde_json::from_slice(bytes)
+        .map_err(|error| format!("{name} is not valid JSON: {error}"))?;
+    let Some(packages) = index.get("packages").and_then(Value::as_array) else {
+        return Err(format!("{name} must contain a top-level `packages` array"));
     };
-    for (n, entry) in entries.iter().enumerate() {
-        let source = entry.get("source").and_then(Value::as_str);
-        if let Some(named) = source.and_then(|source| source.strip_prefix(SAMPLES)) {
-            check_sample_entry(root, entry, named)
-                .map_err(|error| format!("index.json packages[{n}]: {error}"))?;
+    packages
+        .iter()
+        .enumerate()
+        .map(|(n, entry)| {
+            let fields = entry
+                .as_object()
+                .filter(|fields| fields.len() == KEYS.len())
+                .and_then(|fields| {
+                    let text = |key| fields.get(key).and_then(Value::as_str).map(str::to_string);
+                    Some(Entry {
+                        id: text("id")?,
+                        version: text("version")?,
+                        source: text("source")?,
+                    })
+                });
+            fields.ok_or_else(|| {
+                format!("{name} packages[{n}] must be exactly a string id, version and source")
+            })
+        })
+        .collect()
+}
+
+/// The registry index lists every pack at its current version, never the
+/// same version twice, and nothing the repository does not describe.
+fn check_registry(
+    root: &Path,
+    packs: &BTreeMap<String, PackageManifest>,
+    entries: &[Entry],
+) -> Result<(), String> {
+    let mut seen = BTreeSet::new();
+    for entry in entries {
+        let named = entry.named();
+        let refuse = |why: String| Err(format!("{REGISTRY}: {named}: {why}"));
+        if !seen.insert((&entry.id, &entry.version)) {
+            return refuse("is listed twice".into());
+        }
+        if !is_package_id(&entry.id) {
+            return refuse("is not a package id".into());
+        }
+        let Some(version) = exact(&entry.version) else {
+            return refuse(format!(
+                "`{}` is not an exact version (three numbers, no range or build)",
+                entry.version
+            ));
+        };
+        let sample_package = is_sample_package(root, &entry.id);
+        let prefix = if sample_package { SAMPLES } else { PACKS };
+        let wanted = format!("{prefix}{named}");
+        if entry.source != wanted {
+            return refuse(format!(
+                "source `{}` must be `{wanted}`, the entry's own package{}",
+                entry.source,
+                if sample_package {
+                    " (it is a sample package)"
+                } else {
+                    ""
+                }
+            ));
+        }
+        match packs.get(&entry.id) {
+            Some(manifest) => {
+                // A sample pack whose audio is in this repository (the demo
+                // kits) is published as `packs:`; only a descriptor's pack is
+                // published apart, as `samples:`.
+                if sample_package && manifest.kind != PackageKind::SamplePack {
+                    return refuse(
+                        "has a sample-set descriptor but its pack is not a sample-pack".into(),
+                    );
+                }
+                let current = Version::parse(&manifest.version)
+                    .map_err(|error| format!("{}: {error}", entry.id))?;
+                if version > current {
+                    return refuse(format!("is newer than the repository's version, {current}"));
+                }
+            }
+            None => return refuse("names a pack this repository does not hold".into()),
+        }
+    }
+    for manifest in packs.values() {
+        let listed = entries
+            .iter()
+            .any(|entry| entry.id == manifest.id && entry.version == manifest.version);
+        if !listed {
+            return Err(format!(
+                "{REGISTRY}: {}@{} has no entry; add one for the pack's current version",
+                manifest.id, manifest.version
+            ));
         }
     }
     Ok(())
 }
 
-fn check_sample_entry(root: &Path, entry: &Value, named: &str) -> Result<(), String> {
-    let field = |name: &str| {
-        entry
-            .get(name)
-            .and_then(Value::as_str)
-            .ok_or_else(|| format!("`{name}` must be a string"))
-    };
-    let (id, version) = (field("id")?, field("version")?);
-    if named != format!("{id}@{version}") {
-        return Err(format!(
-            "source `{SAMPLES}{named}` must be `{SAMPLES}{id}@{version}`, the entry's own package"
-        ));
+/// The root index holds only sample package entries the registry lists.
+fn check_root(held: &[Entry], registry: &[Entry]) -> Result<(), String> {
+    for entry in held {
+        if !entry.source.starts_with(SAMPLES) {
+            return Err(format!(
+                "{ROOT}: {}: only `{SAMPLES}` entries belong here; fyug releases that read \
+                 this file cannot install `{}`",
+                entry.named(),
+                entry.source
+            ));
+        }
+        if !registry.contains(entry) {
+            return Err(format!(
+                "{ROOT}: {}: is not in {REGISTRY} as it is here",
+                entry.named()
+            ));
+        }
     }
-    let manifest = root.join("packs").join(id).join("fugue.pkg.json");
-    let held: Value = fs::read(&manifest)
+    Ok(())
+}
+
+/// A version as a manifest writes it: SemVer, no build metadata, nothing
+/// around it.
+fn exact(text: &str) -> Option<Version> {
+    Version::parse(text)
         .ok()
-        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
-        .ok_or_else(|| format!("{id} is not a package in this repository"))?;
-    if held.get("kind").and_then(Value::as_str) != Some("sample-pack") {
-        return Err(format!("{id} is not a sample pack in this repository"));
-    }
-    match held.get("version").and_then(Value::as_str) {
-        Some(current) if current == version => Ok(()),
-        current => Err(format!(
-            "{id}@{version} is not the repository's version ({})",
-            current.unwrap_or("none")
-        )),
-    }
+        .filter(|version| version.build.is_empty() && version.to_string() == text)
+}
+
+/// Core's package id rule: lowercase ASCII, at least three dot-separated
+/// parts, each starting with a letter or digit and holding only letters,
+/// digits, `_` and `-`.
+fn is_package_id(id: &str) -> bool {
+    let parts: Vec<&str> = id.split('.').collect();
+    parts.len() >= 3
+        && parts.iter().all(|part| {
+            part.starts_with(|c: char| c.is_ascii_lowercase() || c.is_ascii_digit())
+                && part.bytes().all(|b| {
+                    b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'-')
+                })
+        })
+}
+
+/// Whether `id` is published as a sample package, from recordings named by
+/// its descriptor rather than from files in this repository.
+fn is_sample_package(root: &Path, id: &str) -> bool {
+    root.join("tools/sample-sets")
+        .join(format!("{id}.json"))
+        .is_file()
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    fn repository(kind: &str, entry: Value) -> tempfile::TempDir {
-        let root = tempfile::tempdir().unwrap();
-        let pack = root.path().join("packs/fugue.test.samples");
-        fs::create_dir_all(&pack).unwrap();
-        let manifest = json!({ "id": "fugue.test.samples", "version": "2026.1.0", "kind": kind });
-        fs::write(pack.join("fugue.pkg.json"), manifest.to_string()).unwrap();
-        let index = json!({ "packages": [entry] });
-        fs::write(root.path().join("index.json"), index.to_string()).unwrap();
-        root
-    }
-
-    fn entry(id: &str, version: &str, source: &str) -> Value {
-        json!({ "id": id, "version": version, "source": source })
-    }
-
-    fn refusal(kind: &str, entry: Value) -> String {
-        check_index(repository(kind, entry).path()).unwrap_err()
-    }
-
-    #[test]
-    fn accepts_a_sample_pack_at_its_version() {
-        let entry = entry(
-            "fugue.test.samples",
-            "2026.1.0",
-            "samples:fugue.test.samples@2026.1.0",
-        );
-        check_index(repository("sample-pack", entry).path()).unwrap();
-    }
-
-    #[test]
-    fn refuses_a_version_the_repository_does_not_hold() {
-        let source = "samples:fugue.test.samples@2026.2.0";
-        let error = refusal(
-            "sample-pack",
-            entry("fugue.test.samples", "2026.2.0", source),
-        );
-        assert!(
-            error.contains("not the repository's version (2026.1.0)"),
-            "{error}"
-        );
-    }
-
-    #[test]
-    fn refuses_a_source_naming_another_package() {
-        let source = "samples:fugue.test.other@2026.1.0";
-        let error = refusal(
-            "sample-pack",
-            entry("fugue.test.samples", "2026.1.0", source),
-        );
-        assert!(error.contains("the entry's own package"), "{error}");
-    }
-
-    #[test]
-    fn refuses_a_package_the_repository_does_not_hold() {
-        let source = "samples:fugue.test.missing@2026.1.0";
-        let error = refusal(
-            "sample-pack",
-            entry("fugue.test.missing", "2026.1.0", source),
-        );
-        assert!(
-            error.contains("not a package in this repository"),
-            "{error}"
-        );
-    }
-
-    #[test]
-    fn refuses_a_package_that_is_not_a_sample_pack() {
-        let source = "samples:fugue.test.samples@2026.1.0";
-        let error = refusal("skill", entry("fugue.test.samples", "2026.1.0", source));
-        assert!(error.contains("not a sample pack"), "{error}");
-    }
-}
+mod tests;

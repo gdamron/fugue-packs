@@ -2,6 +2,8 @@
 //! resolves each agent as a host would; the shipped pulse agent composes its
 //! skill and the shared policies, each once.
 
+mod index_support;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -19,6 +21,7 @@ fn shipped_packs() -> PathBuf {
 
 /// Run check-packs on `root`: whether it passed, and everything it printed.
 fn check(root: &Path) -> (bool, String) {
+    index_support::list_every_pack(root);
     let out = Command::new(env!("CARGO_BIN_EXE_check-packs"))
         .arg(root)
         .output()
