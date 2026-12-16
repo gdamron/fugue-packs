@@ -29,6 +29,11 @@ pinned hashes:
 python3 -I tools/sample-sets/salamander-grand.py <download>/44.1khz16bit <empty dir>
 ```
 
+`tools/sample-sets/fugue.samples.salamander-grand.json` records how: the
+download's address, SHA-256 and size, the folder inside it that holds the
+recordings, the build script, and the FLAC encoder version that reproduces the
+pinned files.
+
 ## Credit
 
 Salamander Grand Piano V3 by Alexander Holm, licensed under CC BY 3.0

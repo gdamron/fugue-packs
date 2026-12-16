@@ -1,0 +1,10 @@
+{
+  "archive": {
+    "url": "https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPianoV3+20161209_44khz16bit.tar.xz",
+    "sha256": "58750eb1366761e187f71ddb9b932355ea894d28ec4331e74ab8acb44c819936",
+    "size": 412313804
+  },
+  "root": "SalamanderGrandPianoV3_44.1khz16bit/44.1khz16bit",
+  "builder": "salamander-grand.py",
+  "encoder": {"command": "flac", "version": "1.5.0"}
+}
