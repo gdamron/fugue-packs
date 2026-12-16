@@ -36,5 +36,7 @@ cargo test --locked --manifest-path tools/check-packs/Cargo.toml
 cargo run --locked --manifest-path tools/check-packs/Cargo.toml -- .
 ```
 
-Do not edit `index.json` merely to publish a package. Registry publication and
-integrity metadata follow a separate release workflow.
+A new pack, or a pack whose version is raised, adds an entry for that version
+to `registry/index.json` (see the README); never edit or remove an existing
+entry, and leave the root `index.json` alone. Publishing the files and the
+index is a separate release step in fyug-product.

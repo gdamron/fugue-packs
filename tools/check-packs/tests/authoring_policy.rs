@@ -11,6 +11,8 @@
 //! - a skill can require the policy by id, and a requirement no version of it
 //!   satisfies is refused.
 
+mod index_support;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -48,6 +50,7 @@ fn policy_text() -> String {
 
 /// Runs the checker binary on `root`, as CI's "Validate packs" step does.
 fn check_packs(root: &Path) -> std::process::Output {
+    index_support::list_every_pack(root);
     Command::new(env!("CARGO_BIN_EXE_check-packs"))
         .arg(root)
         .output()

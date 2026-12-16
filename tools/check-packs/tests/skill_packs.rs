@@ -3,6 +3,8 @@
 //! succeeds. Each case builds a temporary repository and runs the built
 //! binary against it; the shipped repository is checked as it stands.
 
+mod index_support;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -23,6 +25,7 @@ struct Run {
 }
 
 fn check(root: &Path) -> Run {
+    index_support::list_every_pack(root);
     let out = Command::new(env!("CARGO_BIN_EXE_check-packs"))
         .arg(root)
         .output()

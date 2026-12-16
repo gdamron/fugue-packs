@@ -6,7 +6,6 @@ use tempfile::TempDir;
 fn repository() -> TempDir {
     let root = tempfile::tempdir().expect("temp repository");
     fs::create_dir(root.path().join("packs")).expect("packs directory");
-    fs::write(root.path().join("index.json"), r#"{"packages":[]}"#).expect("registry index");
     root
 }
 
@@ -82,7 +81,7 @@ fn accepts_a_skill_requiring_a_policy_in_the_repository() {
         "SKILL.md",
         Some(&["fugue.test.rules@^0.1.0"]),
     );
-    assert_eq!(check_repository(root.path()).unwrap().count, 2);
+    assert_eq!(check_repository(root.path()).unwrap().packs.len(), 2);
 }
 
 #[test]
@@ -168,7 +167,7 @@ fn accepts_valid_repository() {
         "fugue.test.skill",
         "SKILL.md",
     );
-    assert_eq!(check_repository(root.path()).unwrap().count, 1);
+    assert_eq!(check_repository(root.path()).unwrap().packs.len(), 1);
 }
 
 #[test]
@@ -183,7 +182,7 @@ fn ignores_the_lock_files_a_packages_directory_gathers() {
     for lock in LOCK_FILES {
         fs::write(root.path().join("packs").join(lock), "").expect("lock file");
     }
-    assert_eq!(check_repository(root.path()).unwrap().count, 1);
+    assert_eq!(check_repository(root.path()).unwrap().packs.len(), 1);
 }
 
 #[test]
@@ -299,7 +298,7 @@ const VALID_SAMPLES: &str = r#"{
 fn accepts_valid_sample_pack() {
     let root = repository();
     write_sample_pack(root.path(), "fugue.test.samples", VALID_SAMPLES);
-    assert_eq!(check_repository(root.path()).unwrap().count, 1);
+    assert_eq!(check_repository(root.path()).unwrap().packs.len(), 1);
 }
 
 #[test]
@@ -345,7 +344,7 @@ fn write_pinned_pack(root: &Path, samples_json: &str) -> PathBuf {
 fn accepts_a_hash_pinned_sample_pack_without_its_audio() {
     let root = repository();
     write_pinned_pack(root.path(), PINNED_SAMPLES);
-    assert_eq!(check_repository(root.path()).unwrap().count, 1);
+    assert_eq!(check_repository(root.path()).unwrap().packs.len(), 1);
 }
 
 #[test]
@@ -367,21 +366,6 @@ fn rejects_a_hash_pinned_sample_pack_with_a_path_a_fetch_cannot_write() {
     let error = check_repository(root.path()).unwrap_err();
     assert!(error.contains("fugue.test.pinned"), "{error}");
     assert!(error.contains("samples/D#1.wav"), "{error}");
-}
-
-#[test]
-fn rejects_registry_without_packages_array() {
-    let root = repository();
-    fs::write(root.path().join("index.json"), r#"{"packages":{}}"#).unwrap();
-    write_skill(
-        root.path(),
-        "fugue.test.skill",
-        "fugue.test.skill",
-        "SKILL.md",
-    );
-    assert!(check_repository(root.path())
-        .unwrap_err()
-        .contains("top-level `packages` array"));
 }
 
 fn write_development(root: &Path, id: &str, keywords: &[String]) {
@@ -414,7 +398,7 @@ fn words(count: usize) -> Vec<String> {
 fn accepts_a_development_declaring_the_most_keywords() {
     let root = repository();
     write_development(root.path(), "fugue.test.voice", &words(MAX_KEYWORDS));
-    assert_eq!(check_repository(root.path()).unwrap().count, 1);
+    assert_eq!(check_repository(root.path()).unwrap().packs.len(), 1);
 }
 
 #[test]
