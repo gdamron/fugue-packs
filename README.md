@@ -58,7 +58,15 @@ is raised, its new version gets a new entry and the earlier entry stays, so a
 piece pinned to the earlier version still installs. The checker fails when a
 pack's current version has no entry, an entry names a pack this repository
 does not hold (or a version newer than it holds), a version is not exact, an
-id and version are listed twice, or a source is not the entry's own.
+id and version are listed twice, or a source is not the entry's own. With
+`--base <revision>` it also fails when an entry listed at that revision is
+gone or different, or when an entry is added for an earlier version that no
+commit in that revision's history held (a version is published from the
+commit that held it); CI passes the pull request's base:
+
+```sh
+cargo run --locked --manifest-path tools/check-packs/Cargo.toml -- . --base origin/main
+```
 
 The root `index.json` is read by fyug releases that look the index up on
 GitHub. They cannot install a `packs:` source, so it holds only `samples:`
