@@ -313,11 +313,8 @@ fn write_skill_requiring(root: &Path, requirement: &str) {
 /// A repository holding the real authoring policy pack and nothing else.
 fn repository_with_the_policy() -> tempfile::TempDir {
     let root = tempfile::tempdir().unwrap();
-    fs::copy(
-        repository().join("index.json"),
-        root.path().join("index.json"),
-    )
-    .unwrap();
+    // An empty index: the repository's names packs this one does not hold.
+    fs::write(root.path().join("index.json"), r#"{"packages":[]}"#).unwrap();
     let to = root.path().join("packs").join(POLICY);
     fs::create_dir_all(&to).unwrap();
     for file in fs::read_dir(pack()).unwrap_or_else(|e| panic!("{POLICY} is missing: {e}")) {

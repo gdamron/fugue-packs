@@ -9,6 +9,7 @@ use fugue::pkg::{self, sample_pack, EntrySpec, PackageManifest, PackageProvider}
 use semver::Version;
 use serde_json::Value;
 
+mod index;
 mod skill_links;
 
 fn main() {
@@ -47,7 +48,7 @@ struct Checked {
 }
 
 fn check_repository(root: &Path) -> Result<Checked, String> {
-    check_index(&root.join("index.json"))?;
+    index::check_index(root)?;
 
     let packs_dir = root.join("packs");
     let mut directories = fs::read_dir(&packs_dir)
@@ -137,23 +138,6 @@ impl PackageProvider for RepositoryPacks {
         let manifest = self.0.get(id).ok_or_else(|| format!("no pack `{id}`"))?;
         Ok((manifest.clone(), ()))
     }
-}
-
-fn check_index(path: &Path) -> Result<(), String> {
-    let bytes =
-        fs::read(path).map_err(|error| format!("cannot read {}: {error}", path.display()))?;
-    let index: Value = serde_json::from_slice(&bytes)
-        .map_err(|error| format!("{} is not valid JSON: {error}", path.display()))?;
-    if !index
-        .get("packages")
-        .is_some_and(serde_json::Value::is_array)
-    {
-        return Err(format!(
-            "{} must contain a top-level `packages` array",
-            path.display()
-        ));
-    }
-    Ok(())
 }
 
 /// Check a pack's entry, returning warnings that do not fail the check.
