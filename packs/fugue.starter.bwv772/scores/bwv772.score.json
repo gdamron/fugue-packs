@@ -10572,7 +10572,7 @@
       }
     ]
   ],
-  "composer": "Johann Sebastian Bach (1685-1750)",
+  "composer": "Johann Sebastian Bach",
   "key": "C major",
   "rhythm_grid": "32nd_note",
   "schema": "fugue.score.v1",
@@ -10580,5 +10580,5 @@
     "beat_unit": 4,
     "beats_per_measure": 4
   },
-  "title": "Invention 1 (BWV 772)"
+  "title": "Invention No. 1 in C major, BWV 772"
 }

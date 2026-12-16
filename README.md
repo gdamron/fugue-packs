@@ -130,9 +130,10 @@ looping delay can glide to a new length tape-style.
 `fugue.effects.chorus` and `fugue.effects.flanger` are the bundled
 modulation effects, swept core `delay`s driven by tempo-syncable `lfo`s (the
 flanger feeds back through a `gain` that can invert).
-`fugue.starter.bwv772` is the bundled playable invention: its score remains a
-separate attributed asset and its arrangement depends on the exact piano
-package version. Their canonical definitions and license notices live here.
+`fugue.starter.bwv772` is the bundled playable invention: its score, transcribed
+from the public-domain Bach-Gesellschaft edition, remains a separate asset and
+its arrangement depends on the exact piano package version. Their canonical
+definitions and license notices live here.
 
 The CLI release generates a hash-pinned snapshot from a pinned tag of this
 repository at build time and embeds it, so no copy of these definitions lives
