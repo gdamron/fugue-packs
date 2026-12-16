@@ -9,7 +9,9 @@
 //! pack (published from its files here).
 //!
 //! An entry is permanent once published, so the index only grows: every pack
-//! at its current version has an entry, and earlier versions keep theirs.
+//! at its current version has an entry, earlier versions keep theirs, and
+//! [`check_kept`] refuses a change that removes or edits an entry of the
+//! base revision.
 //!
 //! The root `index.json` is read by fyug releases that look the index up on
 //! GitHub. Those releases cannot install a `packs:` source and resolve any
@@ -23,6 +25,8 @@ use std::path::Path;
 use fugue::pkg::{PackageKind, PackageManifest};
 use semver::Version;
 use serde_json::Value;
+
+use crate::history;
 
 /// The index as it is edited and published.
 pub(crate) const REGISTRY: &str = "registry/index.json";
@@ -47,20 +51,61 @@ impl Entry {
     }
 }
 
-/// Checks both index files against the repository's packs.
+/// Checks both index files against the repository's packs and, given a
+/// `base` revision, against their contents at that revision.
 pub(crate) fn check_indexes(
     root: &Path,
     packs: &BTreeMap<String, PackageManifest>,
+    base: Option<&str>,
 ) -> Result<(), String> {
     let registry = read(root, REGISTRY)?;
     let held = read(root, ROOT)?;
     check_registry(root, packs, &registry)?;
     check_root(&held, &registry)?;
+    if let Some(base) = base {
+        for (name, now) in [(REGISTRY, &registry), (ROOT, &held)] {
+            let before = match history::file_at(root, base, name)? {
+                Some(bytes) => parse(&bytes, &format!("{name} at {base}"))?,
+                None => Vec::new(),
+            };
+            check_kept(&before, now, &format!("{name} at {base}"))?;
+            if name == REGISTRY {
+                check_added_were_held(root, base, packs, &before, now)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// An entry added for a version other than the pack's current one must be a
+/// version a commit of the base's history held: it is published from that
+/// commit's files, and once listed it can never be removed.
+fn check_added_were_held(
+    root: &Path,
+    base: &str,
+    packs: &BTreeMap<String, PackageManifest>,
+    before: &[Entry],
+    now: &[Entry],
+) -> Result<(), String> {
+    for entry in now.iter().filter(|entry| !before.contains(entry)) {
+        let current = packs
+            .get(&entry.id)
+            .map(|manifest| manifest.version.as_str());
+        if current != Some(entry.version.as_str())
+            && !history::version_committed(root, base, &entry.id, &entry.version)?
+        {
+            return Err(format!(
+                "{REGISTRY}: {}: no commit of the base's history holds this version of the pack, so it could never be published",
+                entry.named()
+            ));
+        }
+    }
     Ok(())
 }
 
 fn read(root: &Path, name: &str) -> Result<Vec<Entry>, String> {
-    // The index is a plain file at its own path, as it is published.
+    // A link could point the check at one file and the history read (which
+    // does not follow links) at nothing, emptying the next change's base.
     let mut on_path = root.to_path_buf();
     for segment in name.split('/') {
         on_path.push(segment);
@@ -193,6 +238,32 @@ fn check_root(held: &[Entry], registry: &[Entry]) -> Result<(), String> {
                 entry.named()
             ));
         }
+    }
+    Ok(())
+}
+
+/// Every entry of `before` is still in `now`, unchanged.
+pub(crate) fn check_kept(before: &[Entry], now: &[Entry], was: &str) -> Result<(), String> {
+    for entry in before {
+        if now.contains(entry) {
+            continue;
+        }
+        let edited = now
+            .iter()
+            .find(|other| other.id == entry.id && other.version == entry.version);
+        return Err(match edited {
+            Some(other) => format!(
+                "{} changes its entry in {was}: source `{}` became `{}`; an entry never \
+                 changes, so a fix is a new version",
+                entry.named(),
+                entry.source,
+                other.source
+            ),
+            None => format!(
+                "{} is listed in {was} and gone now; an entry is never removed",
+                entry.named()
+            ),
+        });
     }
     Ok(())
 }

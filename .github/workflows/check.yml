@@ -11,6 +11,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # The index is held to the base commit's entries, which the check
+          # reads from history.
+          fetch-depth: 0
 
       - name: Install Linux audio dependencies
         run: |
@@ -36,5 +40,14 @@ jobs:
       - name: Run checker tests
         run: cargo test --locked --manifest-path tools/check-packs/Cargo.toml
 
+      # Against the pull request's base, or the commit main was at before a
+      # push, so no change removes or edits an index entry.
       - name: Validate packs
-        run: cargo run --locked --manifest-path tools/check-packs/Cargo.toml -- .
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
+            echo "::error::no base commit to hold the index to" >&2
+            exit 1
+          fi
+          cargo run --locked --manifest-path tools/check-packs/Cargo.toml -- . --base "$BASE"

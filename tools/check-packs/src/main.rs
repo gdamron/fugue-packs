@@ -9,19 +9,28 @@ use fugue::pkg::{self, sample_pack, EntrySpec, PackageManifest, PackageProvider}
 use semver::Version;
 use serde_json::Value;
 
+mod history;
 mod index;
 mod skill_links;
 
-fn main() {
-    let mut args = env::args_os().skip(1);
-    let root = args.next().map(PathBuf::from).unwrap_or_else(|| ".".into());
-    if args.next().is_some() {
-        eprintln!("usage: check-packs [repository-root]");
-        std::process::exit(2);
-    }
+const USAGE: &str = "usage: check-packs [repository-root] [--base <git revision>]";
 
-    let checked = check_repository(&root)
-        .and_then(|checked| index::check_indexes(&root, &checked.packs).map(|()| checked));
+fn main() {
+    let (root, base) = match arguments(
+        env::args_os()
+            .skip(1)
+            .map(|arg| arg.to_string_lossy().into_owned()),
+    ) {
+        Ok(parsed) => parsed,
+        Err(error) => {
+            eprintln!("{error}\n{USAGE}");
+            std::process::exit(2);
+        }
+    };
+
+    let checked = check_repository(&root).and_then(|checked| {
+        index::check_indexes(&root, &checked.packs, base.as_deref()).map(|()| checked)
+    });
     match checked {
         Ok(checked) => {
             for warning in &checked.warnings {
@@ -34,6 +43,30 @@ fn main() {
             std::process::exit(1);
         }
     }
+}
+
+/// The repository root (default `.`) and, with `--base <revision>`, the
+/// revision whose index entries must all still be listed, unchanged.
+fn arguments(args: impl Iterator<Item = String>) -> Result<(PathBuf, Option<String>), String> {
+    let (mut root, mut base) = (None, None);
+    let mut args = args;
+    while let Some(arg) = args.next() {
+        if arg == "--base" {
+            let revision = args.next().ok_or("--base needs a revision")?;
+            if base.replace(revision).is_some() {
+                return Err("--base is given twice".into());
+            }
+        } else if let Some(revision) = arg.strip_prefix("--base=") {
+            if base.replace(revision.to_string()).is_some() {
+                return Err("--base is given twice".into());
+            }
+        } else if root.is_none() && !arg.starts_with("--") {
+            root = Some(PathBuf::from(arg));
+        } else {
+            return Err(format!("unexpected argument `{arg}`"));
+        }
+    }
+    Ok((root.unwrap_or_else(|| ".".into()), base))
 }
 
 /// The lock files readers and the installer of a packages directory hold

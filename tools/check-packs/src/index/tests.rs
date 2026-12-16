@@ -43,6 +43,24 @@ fn an_exact_version_is_written_as_semver_writes_it() {
 }
 
 #[test]
+fn kept_entries_may_be_joined_but_never_removed_or_edited() {
+    let a = entry("fugue.a.b", "1.0.0", "packs:fugue.a.b@1.0.0");
+    let b = entry("fugue.a.b", "1.0.1", "packs:fugue.a.b@1.0.1");
+    check_kept(std::slice::from_ref(&a), &[b.clone(), a.clone()], "base").unwrap();
+
+    let removed =
+        check_kept(&[a.clone(), b.clone()], std::slice::from_ref(&b), "base").unwrap_err();
+    assert!(
+        removed.contains("fugue.a.b@1.0.0 is listed in base and gone"),
+        "{removed}"
+    );
+
+    let edited = entry("fugue.a.b", "1.0.0", "samples:fugue.a.b@1.0.0");
+    let changed = check_kept(&[a], &[edited, b], "base").unwrap_err();
+    assert!(changed.contains("changes its entry"), "{changed}");
+}
+
+#[test]
 fn the_root_index_holds_only_listed_sample_packages() {
     let sample = entry("fugue.s.t", "1.0.0", "samples:fugue.s.t@1.0.0");
     let pack = entry("fugue.a.b", "1.0.0", "packs:fugue.a.b@1.0.0");
