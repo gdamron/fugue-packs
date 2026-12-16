@@ -209,9 +209,9 @@ fn a_harder_strike_is_louder() {
 #[test]
 fn the_bach_starter_plays_the_modeled_piano_to_the_end() {
     let mut doc = read(pack(STARTER).join("invention.json"));
-    // The starter plays the recorded piano; its score is played here on the
-    // modeled piano, with the mixer balanced as it was for this voice, which
-    // is about 13 dB quieter.
+    // The starter's mixer is balanced for the recorded piano. Its score is
+    // played here on the modeled piano, a quieter voice, with the mixer
+    // balanced as it was when the starter played this voice.
     let mixer = (doc["modules"].as_array_mut().expect("modules"))
         .iter_mut()
         .find(|m| m["type"] == "mixer")

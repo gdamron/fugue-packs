@@ -19,10 +19,11 @@ even, and their two gaps are equal (5.4 and 5.5 dB). The quietest layers
 ## Where the audio is
 
 Not in this repository. The pack is hash-pinned: `samples.json` lists each
-file's SHA-256 and size, and the audio is published with the package
-(`@ilusiv/fugue.samples.salamander-grand` on npm) and fetched from the
-sample CDN, each file checked against its hash. To rebuild the files from the
-original download and confirm they match the pinned hashes:
+file's SHA-256 and size. The audio is published with the sample package,
+`fugue.samples.salamander-grand@2026.12.0`, and the product downloads it from
+wherever that package is served, checking each file against its hash. To
+rebuild the files from the original download and confirm they match the
+pinned hashes:
 
 ```sh
 python3 -I tools/sample-sets/salamander-grand.py <download>/44.1khz16bit <empty dir>
