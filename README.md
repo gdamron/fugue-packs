@@ -36,14 +36,19 @@ cargo run --locked --manifest-path tools/check-packs/Cargo.toml -- .
 ```
 
 The checker validates every manifest with the Fugue library, verifies package
-layout and entry paths, and checks the top-level registry stub. CI also runs the
+layout and entry paths, and checks the top-level registry index. CI also runs the
 checker's unit tests, formatting, and Clippy.
 
-## Registry stub
+## Registry index
 
-`index.json` intentionally contains an empty `packages` array. Package
-versions, git references, and integrity hashes will be published there once
-the installer can address individual packages in this monorepo.
+`index.json` lists packages that are fetched from outside the repository.
+Today that is one sample pack, `fugue.samples.salamander-grand@2026.12.0`,
+whose recordings are served apart from the repository; its `source` reads
+`samples:<id>@<version>`. The checker refuses a `samples:` entry unless its
+source names the entry's own id and version and this repository holds a sample
+pack with that id and version. Versions, git references and integrity hashes
+for the other packages will be published there once the installer can address
+individual packages in this monorepo.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) before proposing a pack and
 [LICENSING.md](LICENSING.md) for the repository's licensing model.
