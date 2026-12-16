@@ -77,17 +77,20 @@ fn stage(dir: &Path) {
 }
 
 /// The staged packs this test binary's package cache (`FUGUE_PACKS_DIR`)
-/// points at.
+/// points at. They live in Cargo's scratch folder for integration tests,
+/// replaced on each run, because a static is never dropped: a temporary
+/// directory held here would leave its stand-ins behind after every run.
 fn packs() -> &'static Path {
-    static PACKS: OnceLock<TempDir> = OnceLock::new();
-    PACKS
-        .get_or_init(|| {
-            let dir = TempDir::new().unwrap();
-            stage(dir.path());
-            std::env::set_var("FUGUE_PACKS_DIR", dir.path());
-            dir
-        })
-        .path()
+    static PACKS: OnceLock<PathBuf> = OnceLock::new();
+    PACKS.get_or_init(|| {
+        let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("piano-samples-packs");
+        if dir.exists() {
+            fs::remove_dir_all(&dir).unwrap();
+        }
+        stage(&dir);
+        std::env::set_var("FUGUE_PACKS_DIR", &dir);
+        dir
+    })
 }
 
 fn copy(from: &Path, to: &Path) {
