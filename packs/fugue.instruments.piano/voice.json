@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "title": "Piano",
-  "description": "A Yamaha C5 grand piano, recorded: each key plays a recording of the nearest sampled note, soft, medium or loud by how hard it is struck. The sustain pedal holds notes after their keys are let go. A velocity of 0 plays at full strength, as an unpatched velocity does, so leave a silent step out rather than striking it at 0.",
+  "description": "A Yamaha C5 grand piano, recorded: each key plays a recording of the nearest sampled note, soft, medium or loud by how hard it is struck. The sustain pedal holds notes after their keys are let go. A velocity of 0 plays at full strength, as an unpatched velocity does, so leave a silent step out rather than striking it at 0. Set loading to \"as_needed\" on an instance to load only the recordings its notes reach before the piece starts, rather than all of them (\"all\", the default).",
   "modules": [
     {
       "id": "sus",
@@ -234,6 +234,11 @@
       "name": "release",
       "module": "strings",
       "control": "release"
+    },
+    {
+      "name": "loading",
+      "module": "strings",
+      "control": "loading"
     }
   ]
 }
