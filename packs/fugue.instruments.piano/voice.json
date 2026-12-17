@@ -239,7 +239,7 @@
       "name": "dynamics",
       "module": "strings",
       "control": "groups",
-      "description": "Which of the piano's recorded dynamics it loads and plays: all (the default), or soft, medium or loud alone. With one named, every note plays that dynamic's recording, as loud as the full piano plays its velocity; only its third of the recordings loads, so the piece starts sooner and takes less memory. Set it per piano, when the piece is built (a live write is refused): loud for a piece struck mostly firmly, soft for a quiet one, all where the touch ranges widely"
+      "description": "Which of the piano's recorded dynamics it loads and plays: all (the default), or soft, medium or loud alone. With one named, every note plays that dynamic's recording at about the loudness the full piano gives its velocity (within 3 dB); only its third of the recordings loads, so the piece starts sooner and takes less memory. Set it per piano, when the piece is built (a live write is refused): loud for a piece struck mostly firmly, soft for a quiet one, all where the touch ranges widely"
     }
   ]
 }
