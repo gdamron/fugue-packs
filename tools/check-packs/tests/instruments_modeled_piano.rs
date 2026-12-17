@@ -222,7 +222,7 @@ fn the_bach_starter_plays_the_modeled_piano_to_the_end() {
     // Which of the recorded piano's dynamics each voice loads is no
     // setting of the modeled piano's.
     for module in (doc["modules"].as_array_mut().expect("modules")).iter_mut() {
-        if let Some(config) = module["config"].as_object_mut() {
+        if let Some(config) = module.get_mut("config").and_then(|c| c.as_object_mut()) {
             config.remove("dynamics");
         }
     }
