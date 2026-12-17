@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "title": "Piano",
-  "description": "A Yamaha C5 grand piano, recorded: each key plays a recording of the nearest sampled note, soft, medium or loud by how hard it is struck. The sustain pedal holds notes after their keys are let go. A velocity of 0 plays at full strength, as an unpatched velocity does, so leave a silent step out rather than striking it at 0. Its dynamics setting can load just one of the three recorded dynamics: every note then sounds as loud as the full piano plays it, from that one recording, and the piano loads a third as much. Set it where a piece is struck mostly in one dynamic, or must start quickly in a browser; leave it at all where the touch ranges widely.",
+  "description": "A Yamaha C5 grand piano, recorded: each key plays a recording of the nearest sampled note, soft, medium or loud by how hard it is struck. The sustain pedal holds notes after their keys are let go. A velocity of 0 plays at full strength, as an unpatched velocity does, so leave a silent step out rather than striking it at 0. Its dynamics setting can load just one of the three recorded dynamics: every note then plays from that one recording, within 3 dB of how loud the full piano plays it, and the piano loads a third as much. Set it where a piece is struck mostly in one dynamic, or must start quickly in a browser; leave it at all where the touch ranges widely.",
   "modules": [
     {
       "id": "sus",
