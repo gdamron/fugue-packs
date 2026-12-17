@@ -12,7 +12,7 @@
       "name": "piano",
       "ref": {
         "package": "fugue.instruments.piano",
-        "version": "2026.12.3"
+        "version": "2026.12.4"
       }
     }
   ],
@@ -41,7 +41,8 @@
     },
     {
       "id": "upper_voice",
-      "type": "piano"
+      "type": "piano",
+      "config": { "dynamics": "loud" }
     },
     {
       "id": "upper_close_high",
@@ -59,7 +60,8 @@
     },
     {
       "id": "upper_close_high_voice",
-      "type": "piano"
+      "type": "piano",
+      "config": { "dynamics": "loud" }
     },
     {
       "id": "upper_close_low",
@@ -77,7 +79,8 @@
     },
     {
       "id": "upper_close_low_voice",
-      "type": "piano"
+      "type": "piano",
+      "config": { "dynamics": "loud" }
     },
     {
       "id": "lower",
@@ -95,7 +98,8 @@
     },
     {
       "id": "lower_voice",
-      "type": "piano"
+      "type": "piano",
+      "config": { "dynamics": "loud" }
     },
     {
       "id": "lower_close",
@@ -113,7 +117,8 @@
     },
     {
       "id": "lower_close_voice",
-      "type": "piano"
+      "type": "piano",
+      "config": { "dynamics": "loud" }
     },
     {
       "id": "mixer",
