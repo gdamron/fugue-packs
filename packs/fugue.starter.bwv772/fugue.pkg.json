@@ -1,6 +1,6 @@
 {
   "id": "fugue.starter.bwv772",
-  "version": "2026.12.4",
+  "version": "2026.12.5",
   "kind": "invention",
   "license": "CC0-1.0",
   "authors": [
@@ -14,7 +14,7 @@
     "in-graph-agent"
   ],
   "deps": [
-    "fugue.instruments.piano@=2026.12.3"
+    "fugue.instruments.piano@=2026.12.4"
   ],
   "entry": {
     "invention": "invention.json"

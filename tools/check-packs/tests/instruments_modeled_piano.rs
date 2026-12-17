@@ -219,6 +219,13 @@ fn the_bach_starter_plays_the_modeled_piano_to_the_end() {
     mixer["config"]["levels"] = json!([1.86, 1.11, 1.11, 1.86, 1.11]);
     mixer["config"]["master"] = json!(1.83);
 
+    // Which of the recorded piano's dynamics each voice loads is no
+    // setting of the modeled piano's.
+    for module in (doc["modules"].as_array_mut().expect("modules")).iter_mut() {
+        if let Some(config) = module.get_mut("config").and_then(|c| c.as_object_mut()) {
+            config.remove("dynamics");
+        }
+    }
     // Played from the pack's files: the voice by path, the score in place.
     doc["developments"][0] = json!({ "name": "piano", "path": voice_path() });
     let score = pack(STARTER).join(doc["assets"]["score"]["path"].as_str().expect("score"));
