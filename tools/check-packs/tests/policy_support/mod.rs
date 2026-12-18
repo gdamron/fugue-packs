@@ -28,9 +28,6 @@ pub const SR: u32 = 48_000;
 #[path = "../../src/size_caps.rs"]
 pub mod size_caps;
 
-/// A policy is included whole in an in-graph agent's prompt.
-pub const MAX_CHARACTERS: usize = size_caps::POLICY;
-
 pub fn repository() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
@@ -233,10 +230,8 @@ pub fn assert_readme_lists(id: &str) {
 /// A policy is included whole in a prompt, so it stays short.
 pub fn assert_fits_prompt(id: &str) {
     let count = policy_text(id).chars().count();
-    assert!(
-        count <= MAX_CHARACTERS,
-        "{count} characters, over {MAX_CHARACTERS}"
-    );
+    let max = size_caps::cap(id);
+    assert!(count <= max, "{count} characters, over {max}");
 }
 
 /// Every module type, config key, control, port and value the prose names

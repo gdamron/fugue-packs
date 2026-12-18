@@ -30,6 +30,15 @@ pub const SKILL: usize = 5_000;
 /// The entry skill's body.
 pub const ENTRY_SKILL: usize = 4_000;
 
+/// The cap on the pack `id`, which the tests that hold it to one read, so a
+/// pack's cap is looked up by what the pack is, not wired in by hand.
+pub fn cap(id: &str) -> usize {
+    CAPS.iter()
+        .find(|(pack, _, _)| *pack == id)
+        .and_then(|(_, _, cap)| *cap)
+        .unwrap_or_else(|| panic!("{id} has no cap in size_caps::CAPS"))
+}
+
 /// Every policy and skill pack, with its cap (none: uncapped).
 pub const CAPS: &[(&str, Kind, Option<usize>)] = &[
     ("fugue.policy.authoring", Kind::Policy, None),

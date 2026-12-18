@@ -20,7 +20,6 @@ const SKILL: &str = "fugue.demo.pulse-skill";
 const AGENT: &str = "fugue.demo.pulse-agent";
 
 /// A policy is included whole in an in-graph agent's prompt.
-const MAX_CHARACTERS: usize = size_caps::CORE_POLICY;
 
 fn pack(id: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -63,9 +62,10 @@ fn each_core_policy_states_its_rules_in_a_prompt_sized_document() {
         let text = rules(id);
         assert!(text.starts_with("# "), "{id} opens with a # title");
         assert!(
-            text.chars().count() <= MAX_CHARACTERS,
-            "{id} is {} characters, over {MAX_CHARACTERS}",
-            text.chars().count()
+            text.chars().count() <= size_caps::cap(id),
+            "{id} is {} characters, over {}",
+            text.chars().count(),
+            size_caps::cap(id)
         );
         let lower = text.to_lowercase();
         for phrase in phrases {

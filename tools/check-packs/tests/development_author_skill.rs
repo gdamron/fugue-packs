@@ -16,8 +16,7 @@ use serde_json::{json, Value};
 use skill_support::{
     assert_body_fits, assert_first_party_skill, assert_names_exist, assert_pointers_say_when,
     assert_requires_policies, assert_restates_no_policy, assert_thin_shape, format_fields,
-    interface_names, pointer, section, skill, DEVELOPMENT_TOOLS, HOSTED_TOOLS, MAX_BODY_CHARACTERS,
-    PLAYER_TOOLS,
+    interface_names, pointer, section, skill, DEVELOPMENT_TOOLS, HOSTED_TOOLS, PLAYER_TOOLS,
 };
 
 const SKILL: &str = "fugue.development.author";
@@ -140,7 +139,7 @@ fn with_only_the_hosted_tools_the_development_lives_in_the_piece() {
 fn the_development_author_is_thin_short_and_names_only_what_exists() {
     let skill = skill(SKILL);
     assert_thin_shape(&skill, 5);
-    assert_body_fits(&skill, MAX_BODY_CHARACTERS);
+    assert_body_fits(&skill, SKILL);
 
     let manifest = pack("fugue.instruments.pluck").join("fugue.pkg.json");
     let mut names: BTreeSet<String> = format_fields(&manifest);

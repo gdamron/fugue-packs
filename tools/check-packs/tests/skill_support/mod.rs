@@ -32,7 +32,6 @@ pub use format::{format_fields, interface_names};
 pub use tools::DEVELOPMENT_TOOLS;
 
 /// The most characters a skill's body may hold, unless its issue sets less.
-pub const MAX_BODY_CHARACTERS: usize = crate::policy_support::size_caps::SKILL;
 
 /// The sections of the thin skill shape, and nothing else.
 pub const SECTIONS: [&str; 6] = [
@@ -158,11 +157,10 @@ pub fn assert_thin_shape(skill: &Skill, max_steps: usize) {
     assert!(steps.len() <= max_steps, "{} steps", steps.len());
 }
 
-/// The body, frontmatter aside, holds at most `max` characters (and never
-/// more than `MAX_BODY_CHARACTERS`).
-pub fn assert_body_fits(skill: &Skill, max: usize) {
+/// The body, frontmatter aside, holds at most the cap on the skill `id`.
+pub fn assert_body_fits(skill: &Skill, id: &str) {
     let count = skill.body.chars().count();
-    let max = max.min(MAX_BODY_CHARACTERS);
+    let max = crate::policy_support::size_caps::cap(id);
     assert!(count <= max, "{count} characters, over {max}");
 }
 

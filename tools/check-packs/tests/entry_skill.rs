@@ -29,7 +29,6 @@ const POLICIES: [&str; 6] = [
 const PREVIEW_COMMAND: &str = "python3 scripts/write_preview.py --player fyug-player.html \
     --modules fyug-player-modules.json --invention piece.json --out piece-preview.html";
 /// This skill's own limit, below the shared one.
-const MAX_BODY_CHARACTERS: usize = policy_support::size_caps::ENTRY_SKILL;
 
 /// The pack is a first-party skill for external agents, named `fugue`, and
 /// the repository passes check-packs with it, warning about nothing.
@@ -88,7 +87,7 @@ fn the_entry_skill_requires_its_policies_without_restating_them() {
 fn the_entry_skill_is_thin_short_and_names_only_what_exists() {
     let skill = skill(SKILL);
     assert_thin_shape(&skill, 5);
-    assert_body_fits(&skill, MAX_BODY_CHARACTERS);
+    assert_body_fits(&skill, SKILL);
     assert_names_exist(
         &skill,
         &["/fugue", "fugue.invention.author", PREVIEW_COMMAND],
