@@ -12,22 +12,41 @@ use serde_json::Value;
 mod history;
 mod index;
 mod policy_when;
+mod size_caps;
+mod sizes;
 mod skill_links;
 
-const USAGE: &str = "usage: check-packs [repository-root] [--base <git revision>]";
+const USAGE: &str = "usage: check-packs [repository-root] [--base <git revision>]
+       check-packs --sizes [repository-root]
+
+--sizes prints every policy and skill with its size, its cap and what is left,
+and checks nothing else. example: check-packs --sizes .";
 
 fn main() {
-    let (root, base) = match arguments(
-        env::args_os()
-            .skip(1)
-            .map(|arg| arg.to_string_lossy().into_owned()),
-    ) {
+    let mut args: Vec<String> = env::args_os()
+        .skip(1)
+        .map(|arg| arg.to_string_lossy().into_owned())
+        .collect();
+    let show_sizes = args.iter().any(|arg| arg == "--sizes");
+    args.retain(|arg| arg != "--sizes");
+    let (root, base) = match arguments(args.into_iter()) {
         Ok(parsed) => parsed,
         Err(error) => {
             eprintln!("{error}\n{USAGE}");
             std::process::exit(2);
         }
     };
+
+    if show_sizes {
+        match sizes::rows(&root) {
+            Ok(rows) => print!("{}", sizes::table(&rows)),
+            Err(error) => {
+                eprintln!("{error}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
 
     let checked = check_repository(&root).and_then(|checked| {
         index::check_indexes(&root, &checked.packs, base.as_deref()).map(|()| checked)

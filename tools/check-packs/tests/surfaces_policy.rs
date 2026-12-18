@@ -7,6 +7,9 @@
 //! policy, split so an agent opens only the one its task calls for. It stays
 //! prompt-sized and leaves the authoring contract to `fugue.policy.authoring`.
 
+#[path = "../src/size_caps.rs"]
+mod size_caps;
+
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -29,9 +32,6 @@ const RULES_BEFORE_THE_SPLIT: [&str; 6] = [
     "Keep a piece",
     "Say where you are",
 ];
-/// The limit from before the split, not raised; the surfaces policy now
-/// holds far less.
-const MAX_CHARACTERS: usize = 4_600;
 
 /// The in-chat player's tools: the hosted server's `load_invention` opens a
 /// page that offers them, with the local tools' names (`crates/hosted/src/
@@ -134,10 +134,8 @@ fn the_surfaces_policy_is_an_external_agent_policy_pack() {
 #[test]
 fn the_surfaces_policy_fits_the_size_limit() {
     let count = rules(POLICY).chars().count();
-    assert!(
-        count <= MAX_CHARACTERS,
-        "{count} characters, over {MAX_CHARACTERS}"
-    );
+    let max = size_caps::cap(POLICY);
+    assert!(count <= max, "{count} characters, over {max}");
 }
 
 /// Surfaces are recognized from what the agent can observe, in order: local
@@ -404,6 +402,6 @@ fn each_rule_from_before_the_split_has_one_home() {
     }
     for (id, text) in SPLIT.iter().zip(&texts) {
         let count = text.chars().count();
-        assert!(count <= MAX_CHARACTERS, "{id}: {count} characters");
+        assert!(count <= size_caps::cap(id), "{id}: {count} characters");
     }
 }

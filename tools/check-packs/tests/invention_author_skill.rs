@@ -16,7 +16,7 @@ use policy_support::{flat, pack, repository, SR};
 use skill_support::{
     assert_body_fits, assert_first_party_skill, assert_names_exist, assert_pointers_say_when,
     assert_requires_policies, assert_restates_no_policy, assert_thin_shape, pointer, section,
-    skill, LOCAL_TOOLS, MAX_BODY_CHARACTERS,
+    skill, LOCAL_TOOLS,
 };
 
 const SKILL: &str = "fugue.invention.author";
@@ -93,7 +93,7 @@ fn the_authoring_skill_requires_nine_policies_and_says_when_to_open_each() {
 fn the_authoring_skill_is_thin_short_and_names_only_what_exists() {
     let skill = skill(SKILL);
     assert_thin_shape(&skill, 5);
-    assert_body_fits(&skill, MAX_BODY_CHARACTERS);
+    assert_body_fits(&skill, SKILL);
     assert_names_exist(&skill, &["fugue", EXAMPLE]);
 }
 

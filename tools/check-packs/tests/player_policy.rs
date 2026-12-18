@@ -11,8 +11,6 @@ use policy_support::{british_spellings, flat, pack, policy_text, repository};
 use serde_json::Value;
 
 const POLICY: &str = "fugue.policy.player";
-/// The same limit as the other prompt-sized policies.
-const MAX_CHARACTERS: usize = 3_000;
 
 /// The in-chat player's tools: the hosted server's `load_invention` opens a
 /// page that offers them, with the local tools' names (`crates/hosted/src/
@@ -56,7 +54,8 @@ fn the_player_policy_is_a_small_external_agent_policy_pack() {
     let text = policy_text(POLICY);
     assert!(text.starts_with("# "), "opens with a # title");
     let count = text.chars().count();
-    assert!(count <= MAX_CHARACTERS, "{count} characters");
+    let max = policy_support::size_caps::cap(POLICY);
+    assert!(count <= max, "{count} characters, over {max}");
     assert!(british_spellings(&text, &[]).is_empty());
     let readme = fs::read_to_string(repository().join("README.md")).unwrap();
     assert!(readme.contains(POLICY), "the README omits {POLICY}");

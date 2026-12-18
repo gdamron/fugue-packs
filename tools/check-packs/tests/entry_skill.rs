@@ -28,9 +28,6 @@ const POLICIES: [&str; 6] = [
 /// The command the plain chat step runs, from the skill's folder.
 const PREVIEW_COMMAND: &str = "python3 scripts/write_preview.py --player fyug-player.html \
     --modules fyug-player-modules.json --invention piece.json --out piece-preview.html";
-/// The issue's own limit, below the shared one.
-const MAX_BODY_CHARACTERS: usize = 4_000;
-
 /// The pack is a first-party skill for external agents, named `fugue`, and
 /// the repository passes check-packs with it, warning about nothing.
 #[test]
@@ -88,7 +85,7 @@ fn the_entry_skill_requires_its_policies_without_restating_them() {
 fn the_entry_skill_is_thin_short_and_names_only_what_exists() {
     let skill = skill(SKILL);
     assert_thin_shape(&skill, 5);
-    assert_body_fits(&skill, MAX_BODY_CHARACTERS);
+    assert_body_fits(&skill, SKILL);
     assert_names_exist(
         &skill,
         &["/fugue", "fugue.invention.author", PREVIEW_COMMAND],

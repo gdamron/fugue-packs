@@ -36,6 +36,16 @@ cargo test --locked --manifest-path tools/check-packs/Cargo.toml
 cargo run --locked --manifest-path tools/check-packs/Cargo.toml -- .
 ```
 
+Every policy and skill has a size cap, and an agent reads them whole. To see
+how much room each has left, from the caps the tests hold them to
+(`tools/check-packs/src/size_caps.rs`):
+
+```sh
+cargo run --locked --manifest-path tools/check-packs/Cargo.toml -- --sizes .
+```
+
+Never raise a cap to fit more words; free room in the same change.
+
 A new pack, or a pack whose version is raised, adds an entry for that version
 to `registry/index.json` (see the README); never edit or remove an existing
 entry, and leave the root `index.json` alone. Publishing the files and the

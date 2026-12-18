@@ -12,7 +12,7 @@ use policy_support::{code_spans, flat, repository};
 use skill_support::{
     assert_body_fits, assert_first_party_skill, assert_names_exist, assert_requires_policies,
     assert_restates_no_policy, assert_thin_shape, section, skill, HOSTED_TOOLS, LISTENING_TOOLS,
-    LOCAL_TOOLS, MAX_BODY_CHARACTERS, PLAYER_TOOLS,
+    LOCAL_TOOLS, PLAYER_TOOLS,
 };
 
 const SKILL: &str = "fugue.review.listener";
@@ -93,7 +93,7 @@ fn the_listener_requires_its_policies_without_restating_them() {
 fn the_listener_is_thin_short_and_names_only_what_exists() {
     let skill = skill(SKILL);
     assert_thin_shape(&skill, 5);
-    assert_body_fits(&skill, MAX_BODY_CHARACTERS);
+    assert_body_fits(&skill, SKILL);
     assert_names_exist(&skill, &[]);
 }
 
