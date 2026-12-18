@@ -10,13 +10,12 @@
   ],
   "description": "How an agent makes musical choices in Fugue: one audible decision at a time, an idea established before it is varied, space to notice each change, and a small playable invention over a dense demo.",
   "keywords": [
-    "composer",
+    "what to change next",
     "musical choice",
-    "next change",
     "variation",
     "phrase",
-    "idea",
-    "arrangement"
+    "arrangement",
+    "composer"
   ],
   "when": "When deciding what to change next, how much to change at once, and how a phrase should end.",
   "targets": [

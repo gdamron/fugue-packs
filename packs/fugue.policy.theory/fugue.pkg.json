@@ -10,14 +10,13 @@
   ],
   "description": "How an agent writes scales, modes and key changes in Fugue: spell a scale as sequencer offsets, quantize random pitch with chance, weight a melody toward its stable degrees, and move a key while the piece plays.",
   "keywords": [
-    "key",
-    "scale",
-    "mode",
     "modulate",
     "transpose",
     "key change",
-    "minor",
-    "major"
+    "change key",
+    "relative minor",
+    "scale degrees",
+    "church modes"
   ],
   "when": "When choosing a key, scale or mode, keeping a melody in key, or changing key while it plays.",
   "targets": [

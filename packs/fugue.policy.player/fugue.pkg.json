@@ -11,12 +11,13 @@
   "description": "How a piece is opened, read and changed in the hosted server's in-chat player, on the web and on a phone: checking and loading it, reading its levels and notes, changing it through the player's tools, and calls the person must approve.",
   "keywords": [
     "in-chat player",
+    "player on a phone",
     "chat",
     "phone",
     "mobile",
     "web",
-    "tap play",
-    "approval"
+    "approval",
+    "tap play"
   ],
   "when": "When a piece is open in the in-chat player, on the web or a phone, before reading or changing it there.",
   "targets": [

@@ -10,12 +10,12 @@
   ],
   "description": "How an agent writes harmony in Fugue: build chords with the macro oscillator's chords model or one sequencer per voice, carry a progression on the root line or a schedule, re-voice a playing piece one voice at a time, and know what has no module.",
   "keywords": [
-    "chord",
     "chord progression",
-    "progression",
     "voicing",
     "inversion",
-    "harmony"
+    "voice leading",
+    "harmony",
+    "suspension"
   ],
   "when": "When the music needs chords, a chord progression, or voices that move together.",
   "targets": [

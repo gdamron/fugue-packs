@@ -10,13 +10,14 @@
   ],
   "description": "How the person keeps a piece (the player's Download piece and Download recording, or its Share link) and how a downloaded .fyug file is opened.",
   "keywords": [
-    "keep",
-    "download",
-    "share",
+    "keep a piece",
+    "download a piece",
+    "share a piece",
     "share link",
-    "fyug file",
+    "open a fyug file",
     "export",
-    "open a file"
+    "keep",
+    "download"
   ],
   "when": "When the person wants to keep, download or share what was made, or open a downloaded .fyug file.",
   "targets": [

@@ -13,12 +13,12 @@
     "rhythm",
     "time signature",
     "waltz",
-    "triplet",
+    "triplets",
     "polyrhythm",
     "polymeter",
-    "swing",
     "groove",
-    "syncopation"
+    "syncopation",
+    "odd meter"
   ],
   "when": "When choosing a time signature, the step grid, triplets, polyrhythm, swing or groove.",
   "targets": [
