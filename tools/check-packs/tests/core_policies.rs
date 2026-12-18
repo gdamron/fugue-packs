@@ -4,6 +4,9 @@
 //! enough to sit whole in an in-graph agent's prompt, and the pulse demos
 //! require the real policies they use rather than restating them.
 
+#[path = "../src/size_caps.rs"]
+mod size_caps;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -17,7 +20,7 @@ const SKILL: &str = "fugue.demo.pulse-skill";
 const AGENT: &str = "fugue.demo.pulse-agent";
 
 /// A policy is included whole in an in-graph agent's prompt.
-const MAX_CHARACTERS: usize = 2_500;
+const MAX_CHARACTERS: usize = size_caps::CORE_POLICY;
 
 fn pack(id: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))

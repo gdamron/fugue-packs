@@ -7,6 +7,9 @@
 //! policy, split so an agent opens only the one its task calls for. It stays
 //! prompt-sized and leaves the authoring contract to `fugue.policy.authoring`.
 
+#[path = "../src/size_caps.rs"]
+mod size_caps;
+
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -31,7 +34,7 @@ const RULES_BEFORE_THE_SPLIT: [&str; 6] = [
 ];
 /// The limit from before the split, not raised; the surfaces policy now
 /// holds far less.
-const MAX_CHARACTERS: usize = 4_600;
+const MAX_CHARACTERS: usize = size_caps::SURFACES;
 
 /// The in-chat player's tools: the hosted server's `load_invention` opens a
 /// page that offers them, with the local tools' names (`crates/hosted/src/

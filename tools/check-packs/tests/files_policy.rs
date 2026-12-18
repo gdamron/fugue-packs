@@ -11,8 +11,7 @@ use policy_support::{british_spellings, flat, pack, policy_text, repository};
 use serde_json::Value;
 
 const POLICY: &str = "fugue.policy.files";
-/// The same limit as the other prompt-sized policies.
-const MAX_CHARACTERS: usize = 3_000;
+const MAX_CHARACTERS: usize = policy_support::size_caps::POLICY;
 
 /// The text under `## heading`, up to the next `##` heading or the end.
 fn section(text: &str, heading: &str) -> String {

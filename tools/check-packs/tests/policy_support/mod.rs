@@ -23,8 +23,13 @@ use serde_json::Value;
 
 pub const SR: u32 = 48_000;
 
+/// The caps on each skill and policy, written once (`src/size_caps.rs`) and
+/// read by `check-packs --sizes` too.
+#[path = "../../src/size_caps.rs"]
+pub mod size_caps;
+
 /// A policy is included whole in an in-graph agent's prompt.
-pub const MAX_CHARACTERS: usize = 3_000;
+pub const MAX_CHARACTERS: usize = size_caps::POLICY;
 
 pub fn repository() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")

@@ -32,7 +32,7 @@ pub use format::{format_fields, interface_names};
 pub use tools::DEVELOPMENT_TOOLS;
 
 /// The most characters a skill's body may hold, unless its issue sets less.
-pub const MAX_BODY_CHARACTERS: usize = 5_000;
+pub const MAX_BODY_CHARACTERS: usize = crate::policy_support::size_caps::SKILL;
 
 /// The sections of the thin skill shape, and nothing else.
 pub const SECTIONS: [&str; 6] = [
