@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "title": "Invention No. 1 in C major, BWV 772",
-  "description": "Bach's two-part invention performed by five score lanes through one piano development; the extra lanes preserve the notated closing chord.",
+  "description": "A playable two-part arrangement of Bach's Invention No. 1 in C major.",
   "assets": {
     "score": {
       "path": "scores/bwv772.score.json"

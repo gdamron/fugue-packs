@@ -3,9 +3,11 @@
     {"id": "fugue.demo.808-kit", "version": "0.1.0", "source": "packs:fugue.demo.808-kit@0.1.0"},
     {"id": "fugue.demo.pulse-agent", "version": "0.1.0", "source": "packs:fugue.demo.pulse-agent@0.1.0"},
     {"id": "fugue.demo.pulse-development", "version": "2026.10.0", "source": "packs:fugue.demo.pulse-development@2026.10.0"},
+    {"id": "fugue.demo.pulse-development", "version": "2026.12.0", "source": "packs:fugue.demo.pulse-development@2026.12.0"},
     {"id": "fugue.demo.pulse-samples", "version": "0.1.0", "source": "packs:fugue.demo.pulse-samples@0.1.0"},
     {"id": "fugue.demo.pulse-skill", "version": "0.1.1", "source": "packs:fugue.demo.pulse-skill@0.1.1"},
     {"id": "fugue.demo.pulse-study", "version": "2026.10.1", "source": "packs:fugue.demo.pulse-study@2026.10.1"},
+    {"id": "fugue.demo.pulse-study", "version": "2026.12.0", "source": "packs:fugue.demo.pulse-study@2026.12.0"},
     {"id": "fugue.development.author", "version": "2026.11.1", "source": "packs:fugue.development.author@2026.11.1"},
     {"id": "fugue.effects.chorus", "version": "2026.12.0", "source": "packs:fugue.effects.chorus@2026.12.0"},
     {"id": "fugue.effects.compressor", "version": "2026.12.0", "source": "packs:fugue.effects.compressor@2026.12.0"},
@@ -47,6 +49,7 @@
     {"id": "fugue.skill.entry", "version": "2026.11.4", "source": "packs:fugue.skill.entry@2026.11.4"},
     {"id": "fugue.starter.amaras-box", "version": "2026.12.0", "source": "packs:fugue.starter.amaras-box@2026.12.0"},
     {"id": "fugue.starter.bwv772", "version": "2026.12.4", "source": "packs:fugue.starter.bwv772@2026.12.4"},
-    {"id": "fugue.starter.bwv772", "version": "2026.12.5", "source": "packs:fugue.starter.bwv772@2026.12.5"}
+    {"id": "fugue.starter.bwv772", "version": "2026.12.5", "source": "packs:fugue.starter.bwv772@2026.12.5"},
+    {"id": "fugue.starter.bwv772", "version": "2026.12.6", "source": "packs:fugue.starter.bwv772@2026.12.6"}
   ]
 }
