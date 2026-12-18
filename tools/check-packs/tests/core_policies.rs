@@ -19,8 +19,6 @@ const LISTENING: &str = "fugue.policy.listening";
 const SKILL: &str = "fugue.demo.pulse-skill";
 const AGENT: &str = "fugue.demo.pulse-agent";
 
-/// A policy is included whole in an in-graph agent's prompt.
-
 fn pack(id: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../packs")

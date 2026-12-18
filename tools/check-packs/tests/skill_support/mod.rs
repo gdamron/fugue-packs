@@ -31,8 +31,6 @@ mod format;
 pub use format::{format_fields, interface_names};
 pub use tools::DEVELOPMENT_TOOLS;
 
-/// The most characters a skill's body may hold, unless its issue sets less.
-
 /// The sections of the thin skill shape, and nothing else.
 pub const SECTIONS: [&str; 6] = [
     "Triggers",

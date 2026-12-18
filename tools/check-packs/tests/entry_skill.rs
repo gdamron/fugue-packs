@@ -28,8 +28,6 @@ const POLICIES: [&str; 6] = [
 /// The command the plain chat step runs, from the skill's folder.
 const PREVIEW_COMMAND: &str = "python3 scripts/write_preview.py --player fyug-player.html \
     --modules fyug-player-modules.json --invention piece.json --out piece-preview.html";
-/// This skill's own limit, below the shared one.
-
 /// The pack is a first-party skill for external agents, named `fugue`, and
 /// the repository passes check-packs with it, warning about nothing.
 #[test]
