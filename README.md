@@ -106,6 +106,12 @@ a piece plays.
 oscillator or one sequencer per voice, carrying a progression, re-voicing a
 playing piece one voice at a time, and what has no module.
 
+A policy's manifest may also declare `keywords`, the everyday words it is
+found by, and `when`, one line (at most 200 characters) on when an agent
+should read it. A host that serves policies as guidance shows that line with
+the policy's text and finds the policy by its words; check-packs fails a
+`when` that is not one such line, or one declared by anything but a policy.
+
 ## Skills
 
 A `skill` pack holds one `SKILL.md`: a thin procedure an agent host loads as

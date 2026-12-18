@@ -30,7 +30,7 @@ fn rules(id: &str) -> String {
     let manifest = parse_path(pack(id).join("fugue.pkg.json"))
         .unwrap_or_else(|e| panic!("{id} should validate: {e}"));
     assert_eq!(manifest.kind.as_str(), "policy", "{id}");
-    assert_eq!(manifest.version, "2026.11.0", "{id}");
+    assert_eq!(manifest.version, "2026.12.0", "{id}");
     let entry = check_policy_entry(&pack(id), &manifest)
         .unwrap_or_else(|e| panic!("{id}'s files should pass the check: {e}"));
     fs::read_to_string(entry).unwrap()

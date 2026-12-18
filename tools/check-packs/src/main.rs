@@ -11,6 +11,7 @@ use serde_json::Value;
 
 mod history;
 mod index;
+mod policy_when;
 mod skill_links;
 
 const USAGE: &str = "usage: check-packs [repository-root] [--base <git revision>]";
@@ -121,6 +122,7 @@ fn check_repository(root: &Path) -> Result<Checked, String> {
                 manifest.id
             ));
         }
+        check_when(&manifest_path, &manifest)?;
         warnings.extend(check_entry(&pack_root, &manifest)?);
         if packs.0.insert(manifest.id.clone(), manifest).is_some() {
             return Err(format!("duplicate package id `{directory_name}`"));
@@ -260,6 +262,20 @@ fn check_document(bytes: &[u8], manifest: &PackageManifest, entry: &str) -> Resu
     Invention::from_json(text)
         .map(|_| ())
         .map_err(|error| format!("{}: entry `{entry}`: {error}", manifest.id))
+}
+
+/// A policy's one line on when to read it, a field the engine does not read
+/// (see `policy_when`).
+fn check_when(manifest_path: &Path, manifest: &PackageManifest) -> Result<(), String> {
+    let bytes = fs::read(manifest_path)
+        .map_err(|error| format!("cannot read {}: {error}", manifest_path.display()))?;
+    let raw: Value = serde_json::from_slice(&bytes)
+        .map_err(|error| format!("{}: {error}", manifest_path.display()))?;
+    let is_policy = matches!(manifest.entry, EntrySpec::Policy { .. });
+    match policy_when::problem(&raw, is_policy) {
+        Some(why) => Err(format!("{}: {why}", manifest.id)),
+        None => Ok(()),
+    }
 }
 
 /// A skill links each policy its manifest requires, and no other, each in a

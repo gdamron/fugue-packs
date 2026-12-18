@@ -1,6 +1,6 @@
 {
   "id": "fugue.policy.files",
-  "version": "2026.12.0",
+  "version": "2026.12.1",
   "kind": "policy",
   "license": "MIT",
   "authors": [
@@ -9,6 +9,16 @@
     }
   ],
   "description": "How the person keeps a piece (the player's Download piece and Download recording, or its Share link) and how a downloaded .fyug file is opened.",
+  "keywords": [
+    "keep",
+    "download",
+    "share",
+    "share link",
+    "fyug file",
+    "export",
+    "open a file"
+  ],
+  "when": "When the person wants to keep, download or share what was made, or open a downloaded .fyug file.",
   "targets": [
     "external-agent"
   ],
