@@ -28,6 +28,13 @@ pub const SR: u32 = 48_000;
 #[path = "../../src/size_caps.rs"]
 pub mod size_caps;
 
+/// The twelve tool names and the `help` topic ids (`src/tool_names.rs`,
+/// `src/help_topics.rs`), written once and read by the checker too.
+#[path = "../../src/help_topics.rs"]
+pub mod help_topics;
+#[path = "../../src/tool_names.rs"]
+pub mod tool_names;
+
 pub fn repository() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
@@ -236,17 +243,9 @@ pub fn assert_fits_prompt(id: &str) {
 
 /// Every module type, config key, control, port and value the prose names
 /// exists in the pinned core's registry, and it names each type in `needed`.
-/// A span in `tools` (a tool or argument such as `set_controls`) is allowed
-/// when the authoring policy names it too.
+/// A span in `tools` (a tool or argument such as `set_controls`) is allowed.
 pub fn assert_names_exist(id: &str, needed: &[&str], tools: &[&str]) {
     let registry = ModuleRegistry::default();
-    let authoring = policy_text("fugue.policy.authoring");
-    for tool in tools {
-        assert!(
-            authoring.contains(tool),
-            "{tool} is not named by fugue.policy.authoring"
-        );
-    }
     let (prose, _) = split_fences(&policy_text(id));
     let spans = code_spans(&prose);
     let problems = unknown_names(&registry, &prose, tools);

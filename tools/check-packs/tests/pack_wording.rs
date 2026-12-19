@@ -1,16 +1,15 @@
 //! Wording no pack may ship, and the one-home rules, checked across every
 //! Markdown and JSON file under `packs/`: no format conversion, no default for
-//! `get_notes`' bars, no claim that scripts never run on the hosted server and
-//! the `.fyug` rule stated only in the files policy. Also the authoring
-//! policy's one Scripts section with the hosted facts, and instrument and
-//! effect descriptions that open with what you hear.
+//! the notes read's bars, no claim that scripts never run on the hosted
+//! server. Also instrument and effect descriptions that open with what you
+//! hear.
 
 mod policy_support;
 
 use std::fs;
 use std::path::Path;
 
-use policy_support::{flat, policy_text, repository};
+use policy_support::{flat, repository};
 
 /// Every Markdown and JSON file under `packs/`, as (path relative to
 /// `packs/`, text). A preview script is code, and a word in its code is no
@@ -84,15 +83,15 @@ fn blocks(text: &str) -> Vec<String> {
 }
 
 #[test]
-fn no_pack_claims_get_notes_has_a_default_number_of_bars() {
+fn no_pack_claims_the_notes_read_has_a_default_number_of_bars() {
     for (path, text) in all_pack_text() {
-        for block in blocks(&text).iter().filter(|b| b.contains("get_notes")) {
+        for block in blocks(&text).iter().filter(|b| b.contains("notes_ahead")) {
             for sentence in sentences(block) {
                 let sentence = sentence.to_lowercase();
                 assert!(
                     !(sentence.contains("default")
-                        && (sentence.contains("bar") || sentence.contains("get_notes"))),
-                    "{path} claims a default for get_notes: {sentence}"
+                        && (sentence.contains("bar") || sentence.contains("notes_ahead"))),
+                    "{path} claims a default for notes_ahead: {sentence}"
                 );
             }
         }
@@ -114,82 +113,6 @@ fn no_pack_says_scripts_never_run_on_the_hosted_server() {
             assert!(!text.contains(claim), "{path} says `{claim}`");
         }
     }
-}
-
-#[test]
-fn no_policy_but_the_files_policy_states_the_fyug_rule() {
-    for (path, text) in all_pack_text() {
-        if !path.ends_with("POLICY.md") || path.starts_with("fugue.policy.files/") {
-            continue;
-        }
-        let text = lower(&text);
-        assert!(
-            !(text.contains(".fyug") && text.contains("never read")),
-            "{path} restates the .fyug rule"
-        );
-    }
-    let files = lower(&policy_text("fugue.policy.files"));
-    assert!(files.contains(".fyug") && files.contains("never read"));
-}
-
-/// The `## ` section `heading` of `text`, to the next `## ` heading.
-fn section(text: &str, heading: &str) -> String {
-    let marker = format!(
-        "## {heading}
-"
-    );
-    let start = text
-        .find(&marker)
-        .unwrap_or_else(|| panic!("no `## {heading}` section"));
-    let rest = &text[start + marker.len()..];
-    rest[..rest
-        .find(
-            "
-## ",
-        )
-        .unwrap_or(rest.len())]
-        .to_string()
-}
-
-#[test]
-fn authoring_has_one_scripts_section_with_the_hosted_limits() {
-    let text = policy_text("fugue.policy.authoring");
-    assert_eq!(
-        text.lines().filter(|l| *l == "## Scripts").count(),
-        1,
-        "one `## Scripts` section"
-    );
-    let scripts = lower(&section(&text, "Scripts"));
-    for needle in [
-        "in-chat player",
-        "hosted",
-        "sandbox",
-        "no network",
-        "saved",
-        "shared",
-        "downloaded",
-        "script or agent module",
-        "5 s",
-        "1 s per tick",
-        "overrun",
-        "throw",
-        "stopped",
-        "loaded again",
-        "64 kib",
-        "addition",
-        "runs_in_player",
-    ] {
-        assert!(
-            scripts.contains(needle),
-            "the Scripts section omits `{needle}`"
-        );
-    }
-    assert!(
-        sentences(&scripts)
-            .iter()
-            .any(|s| s.contains("agent module") && s.contains("hosted server")),
-        "the Scripts section never says agent modules do not run on the hosted server"
-    );
 }
 
 /// Builder words a person with no music background would not use for what

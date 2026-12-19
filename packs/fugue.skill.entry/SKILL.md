@@ -15,14 +15,13 @@ will play, and play it that way.
 
 ## Required policies
 
-- Before anything else, read [surfaces](policies/fugue.policy.surfaces.md)
-  to find your surface and its route.
-- Before opening the in-chat player, read
-  [the player](policies/fugue.policy.player.md).
+- Before anything else, call `help {"topic":"surfaces"}` to find your
+  surface and its route.
+- Before opening the in-chat player, call `help {"topic":"player"}`.
 - Before opening a .fyug file, or when asked how to keep or share a piece,
-  read [files](policies/fugue.policy.files.md).
-- Before writing or changing a piece, or adding or editing a script module,
-  read [authoring](policies/fugue.policy.authoring.md).
+  call `help {"topic":"files"}`.
+- Before writing or changing a piece, call `help {"topic":"first-piece"}`;
+  before adding or editing a script module, `help {"topic":"documents"}`.
 - Before choosing sounds, levels or changes, read
   [clean audio](policies/fugue.policy.clean-audio.md) and
   [musical intent](policies/fugue.policy.musical-intent.md).
@@ -40,13 +39,13 @@ will play, and play it that way.
 
 ## Procedure
 
-1. Recognize the surface as the surfaces policy says.
+1. Recognize the surface as the surfaces topic says.
 2. Tell the user which route you will use.
-3. Author or change the piece as the authoring policy says. When the
+3. Author or change the piece as the first-piece topic says. When the
    `fugue.invention.author` skill is present, hand the authoring to it.
 4. Play it through the route for the surface:
-   - **Local:** the local tools, `load_invention` or `reload_invention`, then
-     `show_view` where the host shows views.
+   - **Local:** the local tools, `open` or `edit`, then `show` where the host
+     shows views.
    - **Shell on the user's machine:** the native install offer: ask first,
      and on a yes point the user to https://github.com/Ilusiv-media/fyug#install
      to install it themselves. When the local tools appear, use the local route.
@@ -54,8 +53,8 @@ will play, and play it that way.
      installed, `fyug render piece.json --out piece.wav --seconds 60` (or
      `--to-end` when the piece ends itself), then hand the user the WAV file
      and say it is a recording, not live. Otherwise the preview file below.
-   - **Hosted:** the in-chat player, as the player policy says:
-     `check_invention`, then `load_invention`, then the player's own tools.
+   - **Hosted:** the in-chat player, as the player topic says: `check`, then
+     `open`, then the player's own tools.
      On a phone they may come a message or more later:
      until then, say levels are unread, and never call them missing.
      Asked how to keep it, point to Download piece or Download recording
@@ -77,10 +76,11 @@ Stop, say why, and say what the user can do next. Never move to another
 route without telling the user first.
 
 - **The user declines the install.** Install nothing. They can connect the
-  hosted connector the surfaces policy names, or install later.
+  hosted connector the surfaces topic names, or install later.
 - **The piece uses a module type the player or preview does not support.**
-  `load_invention` refuses it by name, and so does the script, writing no
-  file. Rework the piece without it. Offer to install Fyug
-  (`get_status` gives the link) only when the request needs that type.
+  `open` refuses it by name, and so does the script, writing no file. Rework
+  the piece without it. Offer to install Fyug
+  (https://github.com/Ilusiv-media/fyug#install) only when the request needs
+  that type.
 - **No route on this surface can play the piece.** Say what is missing and
   what to connect or install; do not pretend it played.

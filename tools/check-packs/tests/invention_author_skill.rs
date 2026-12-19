@@ -1,8 +1,8 @@
 //! The authoring skill, `fugue.invention.author`, checked against the
 //! repository's real `packs/` and the pinned core: the skill an agent uses to
-//! build a new invention, leaving every rule to the seven policies it
-//! requires and keeping only the module-graph patterns the authoring policy
-//! does not state, each checked here against the core it names.
+//! build a new invention, leaving every rule to the six policies it requires
+//! and the help topics it points at, and keeping only the module-graph
+//! patterns they do not state, each checked here against the core it names.
 
 mod policy_support;
 mod skill_support;
@@ -15,8 +15,8 @@ use fugue::RenderEngine;
 use policy_support::{flat, pack, repository, SR};
 use skill_support::{
     assert_body_fits, assert_first_party_skill, assert_names_exist, assert_pointers_say_when,
-    assert_requires_policies, assert_restates_no_policy, assert_thin_shape, pointer, section,
-    skill, LOCAL_TOOLS,
+    assert_requires_policies, assert_restates_no_policy, assert_thin_shape, help_pointer, pointer,
+    section, skill, LOCAL_TOOLS,
 };
 
 const SKILL: &str = "fugue.invention.author";
@@ -27,10 +27,7 @@ const MUSIC_POLICIES: [&str; 3] = [
     "fugue.policy.harmony",
     "fugue.policy.rhythm",
 ];
-const POLICIES: [&str; 9] = [
-    "fugue.policy.authoring",
-    "fugue.policy.player",
-    "fugue.policy.files",
+const POLICIES: [&str; 6] = [
     "fugue.policy.clean-audio",
     "fugue.policy.musical-intent",
     "fugue.policy.listening",
@@ -67,11 +64,12 @@ fn the_authoring_skill_is_a_first_party_skill_for_both_agents() {
     assert!(!printed.contains(SKILL), "check-packs warns:\n{printed}");
 }
 
-/// All nine policies are required and linked, none is restated, and each
+/// All six policies are required and linked, none is restated, and each
 /// link says when to open it: the music references only when the request
-/// names what they cover, files at a .fyug file, authoring before a script.
+/// names what they cover. The help topics are pointed at the same way: files
+/// at a .fyug file, documents before a script.
 #[test]
-fn the_authoring_skill_requires_nine_policies_and_says_when_to_open_each() {
+fn the_authoring_skill_requires_six_policies_and_says_when_to_read_each_topic() {
     let skill = skill(SKILL);
     assert_requires_policies(&skill, &POLICIES);
     assert_restates_no_policy(&skill);
@@ -83,9 +81,12 @@ fn the_authoring_skill_requires_nine_policies_and_says_when_to_open_each() {
             "{policy} should be read only when the request names it"
         );
     }
-    assert!(pointer(&skill, "fugue.policy.files").contains(".fyug"));
-    assert!(pointer(&skill, "fugue.policy.player").contains("in-chat player"));
-    assert!(pointer(&skill, "fugue.policy.authoring").contains("adding or editing a script module"));
+    assert!(help_pointer(&skill, "files").contains(".fyug"));
+    assert!(help_pointer(&skill, "player").contains("in-chat player"));
+    assert!(help_pointer(&skill, "documents").contains("adding or editing a script module"));
+    for topic in ["first-piece", "edit", "set"] {
+        help_pointer(&skill, topic);
+    }
 }
 
 /// Thin shape, within the shared size limit, naming only real things.
@@ -110,24 +111,24 @@ fn the_procedure_plans_authors_loads_listens_and_refines() {
     let steps = [
         at("1. **Plan the piece.**"),
         at("2. **Author one complete document.**"),
-        at("3. **Load it** with `load_invention`"),
-        at("4. **Listen** with `get_meters`"),
+        at("3. **Open it** with `open`"),
+        at("4. **Listen** with `read {\"what\":\"levels\"}`"),
         at("5. **Refine**"),
     ];
     assert!(
         steps.windows(2).all(|pair| pair[0] < pair[1]),
         "{procedure}"
     );
-    for tool in ["load_invention", "reload_invention"] {
+    for tool in ["open", "edit", "set", "read"] {
         assert!(LOCAL_TOOLS.contains(&tool), "{tool} is a local tool");
     }
-    // In the in-chat player: a few controls at load and the notes with the
-    // levels. On both hosts a structural change goes through apply_edits and
-    // a value through set_controls.
+    // In the in-chat player: a few controls at open and the notes with the
+    // levels. On both hosts a structural change goes through edit and a
+    // value through set.
     for phrase in [
         "In the in-chat player, also pass the few controls most worth playing with",
-        "In the in-chat player, read `get_meters` and `preview_notes` once its tools are offered",
-        "on both hosts: a structural change through `apply_edits`, a value such as a level or a tempo through `set_controls`",
+        "In the in-chat player, also call `read {\"what\":\"notes_ahead\"}` once its tools are listed",
+        "on both hosts: a structural change through `edit`, a value such as a level or a tempo through `set`",
         // On a phone the tools can come turns later; the agent waits for them
         // rather than concluding the app has none.
         "on a phone, with the person's next message or a later one",

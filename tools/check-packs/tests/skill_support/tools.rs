@@ -1,67 +1,30 @@
 //! The product tool names, commands and links that first-party skills name.
 //!
 //! check-packs cannot see the product (fyug-product is private), so only the
-//! names skills use are listed here, by hand, copied from fyug-product main
-//! at 12da546e (2026-11-16), and the hosted server's and its in-chat
-//! player's at d10777d1 (2026-11-23). These are not the full listings. Add a
-//! name only after finding it there, and say where it comes from.
+//! names skills use are listed, by hand: the twelve tool names are the
+//! product's tool design (`src/tool_names.rs`), and the commands and the
+//! install link are copied from fyug-product main at 12da546e (2026-11-16).
+//! Add a name only after finding it there, and say where it comes from.
 
-/// Local server tools, each a `crates/mcp/src/tools/<tool>.rs`.
-pub const LOCAL_TOOLS: &[&str] = &["load_invention", "reload_invention", "show_view"];
+use serde_json::Value;
 
-/// Hosted server tools, `#[tool]` functions of `crates/hosted/src/server.rs`.
-pub const HOSTED_TOOLS: &[&str] = &["check_invention", "load_invention", "get_status"];
+use crate::policy_support::tool_names;
 
-/// The in-chat player's own tools, which the page the hosted server's
-/// `load_invention` opens offers the model while it is open, with the local
-/// tools' names and arguments: the `name`s in
-/// `crates/hosted/src/player/tools.js`.
-pub const PLAYER_TOOLS: &[&str] = &[
-    "list_controls",
-    "get_control",
-    "set_control",
-    "set_controls",
-    "list_changed_controls",
-    "get_notes",
-    "preview_notes",
-    "get_meters",
-    "apply_edits",
-    "get_invention",
-    "pause_invention",
-    "resume_invention",
-];
+/// The tools the local server lists, all twelve.
+pub const LOCAL_TOOLS: &[&str] = tool_names::TOOLS;
+
+/// The tools the hosted server lists before an in-chat player is open.
+pub const HOSTED_TOOLS: &[&str] = tool_names::HOSTED_TOOLS;
+
+/// The in-chat player's own tools, listed once a piece is open.
+pub const PLAYER_TOOLS: &[&str] = tool_names::PLAYER_TOOLS;
 
 /// `fyug` subcommands and the flags skills pass them, from `Command` and its
 /// argument structs in `crates/cli/src/cli.rs`.
 pub const COMMANDS: &[(&str, &[&str])] = &[("fyug render", &["--out", "--seconds", "--to-end"])];
 
-/// Where to install Fyug: `INSTALL_URL` in `crates/hosted/src/server.rs`,
-/// which `get_status` returns.
+/// Where to install Fyug: `INSTALL_URL` in `crates/hosted/src/server.rs`.
 pub const INSTALL_URL: &str = "https://github.com/Ilusiv-media/fyug#install";
-
-/// Local server tools for inspecting, installing and finding developments,
-/// each a `crates/mcp/src/tools/<tool>.rs`. A skill test passes these to
-/// `assert_names_exist` as its others.
-pub const DEVELOPMENT_TOOLS: &[&str] = &[
-    "describe_module",
-    "get_meters",
-    "install_package",
-    "list_developments",
-    "describe_development",
-];
-
-/// Local server tools a listening skill names: `get_meters`, `get_notes` and
-/// `preview_notes` in their own `crates/mcp/src/tools/<tool>.rs`,
-/// `pause_invention` and `resume_invention` both in `pause_invention.rs`. The audio preview and the
-/// scope are `show_view` with view "audio" and "scope" (`audio_view.rs`,
-/// `scope_view.rs`), already in `LOCAL_TOOLS`.
-pub const LISTENING_TOOLS: &[&str] = &[
-    "get_meters",
-    "get_notes",
-    "preview_notes",
-    "pause_invention",
-    "resume_invention",
-];
 
 /// Whether `span` is a command line of `COMMANDS` passing only its listed
 /// flags, or one of those flags alone.
@@ -80,12 +43,80 @@ pub fn is_command(span: &str) -> bool {
     })
 }
 
-/// More local server tools, for the authoring skill: each a
-/// `crates/mcp/src/tools/<tool>.rs` at the same revision.
-pub const AUTHORING_TOOLS: &[&str] = &[
-    "describe_module",
-    "get_meters",
-    "get_notes",
-    "set_controls",
-    "apply_edits",
+/// The values each tool's operation argument takes, from the product's tool
+/// design: `read` `what`, `play` and `keep` `do`, `show` `view`, `describe`
+/// `kind`.
+const OPERATIONS: &[(&str, &str, &[&str])] = &[
+    (
+        "read",
+        "what",
+        &[
+            "status",
+            "document",
+            "diff",
+            "controls",
+            "notes",
+            "notes_ahead",
+            "levels",
+            "requests",
+            "events",
+            "focus",
+        ],
+    ),
+    ("play", "do", &["pause", "resume"]),
+    (
+        "keep",
+        "do",
+        &["save", "flush", "close", "snapshot", "score", "page"],
+    ),
+    (
+        "show",
+        "view",
+        &[
+            "controls",
+            "pinned",
+            "piano-roll",
+            "graph",
+            "envelope",
+            "audio",
+            "scope",
+            "meter",
+        ],
+    ),
+    (
+        "describe",
+        "kind",
+        &["module_type", "development", "example", "package"],
+    ),
 ];
+
+/// Whether `span` is a call of one of the twelve tools: its name, a space and
+/// a JSON object of arguments (`read {"what":"levels"}`) whose operation, for
+/// a tool that has one, is one the product has. A `help` call names a topic
+/// the product serves, or none.
+pub fn is_call(span: &str) -> bool {
+    let Some((tool, arguments)) = span.split_once(' ') else {
+        return false;
+    };
+    if !tool_names::TOOLS.contains(&tool) {
+        return false;
+    }
+    let Ok(Value::Object(fields)) = serde_json::from_str::<Value>(arguments) else {
+        return false;
+    };
+    for (name, field, allowed) in OPERATIONS {
+        if tool == *name {
+            let operation = fields.get(*field).and_then(Value::as_str);
+            if operation.is_some_and(|operation| !allowed.contains(&operation)) {
+                return false;
+            }
+        }
+    }
+    match fields.get("topic") {
+        Some(topic) if tool == "help" => topic
+            .as_str()
+            .is_some_and(crate::policy_support::help_topics::is_topic),
+        Some(_) => false,
+        None => true,
+    }
+}

@@ -57,7 +57,8 @@ Published files never change, so neither does an entry. When a pack's version
 is raised, its new version gets a new entry and the earlier entry stays, so a
 piece pinned to the earlier version still installs. The checker fails when a
 pack's current version has no entry, an entry names a pack this repository
-does not hold (or a version newer than it holds), a version is not exact, an
+does not hold (or a version newer than it holds; a retired pack, listed in
+the checker's `RETIRED`, keeps its entries and gets no new version), a version is not exact, an
 id and version are listed twice, or a source is not the entry's own. With
 `--base <revision>` it also fails when an entry listed at that revision is
 gone or different, or when an entry is added for an earlier version that no
@@ -83,22 +84,20 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before proposing a pack and
 
 A `policy` pack holds rules that skills and agent definitions require by id
 instead of restating them: one Markdown file, opened with a `#` title and no
-frontmatter. `fugue.policy.authoring` is the full contract for creating,
-editing and conducting an invention through the `fugue` tools; the MCP
-server's instructions summarize it. `fugue.policy.clean-audio`,
+frontmatter. Policies here are about making music: `fugue.policy.clean-audio`,
 `fugue.policy.musical-intent` and `fugue.policy.listening` are the core
-musical policies: protecting the sound, making musical choices, and judging by
-ear. The pulse demos require the first two. `fugue.policy.rhythm` is the
+musical policies (protecting the sound, making musical choices, and judging by
+ear; the pulse demos require the first two), and `fugue.policy.rhythm` is the
 rhythm reference: meter, grid, triplets and polyrhythm, swing and groove, tied
 to the clock, sequencer and drum map modules that realize them.
-`fugue.policy.surfaces` is for external agents only: how to tell which surface
-they are on, which route plays a piece there, and what the hosted server leaves
-to the desktop app. `fugue.policy.player` is how the hosted server's in-chat
-player is used on the web and on a phone, its notes read included.
-`fugue.policy.files` is how a piece is kept (its downloads and share link) and
-how a downloaded `.fyug` file is opened. A skill links each policy it requires
-in a sentence that says when to open it ("Before opening the in-chat player,
-read ..."), and check-packs fails a link without one.
+How to work the tools is not a pack. It is a help topic the product serves
+(`help {"topic": "<id>"}`), and a skill points at it by id. The four policies
+that were about the tools, `fugue.policy.authoring`, `fugue.policy.player`,
+`fugue.policy.surfaces` and `fugue.policy.files`, are retired from this
+repository; their registry entries stay, so a piece pinned to one still
+installs. A skill links each policy it requires in a sentence that says when to
+open it ("Before choosing levels, read ..."), and check-packs fails a link
+without one; a skill's `help` pointer names a topic id check-packs knows.
 `fugue.policy.theory` is the theory reference: choosing a mode, spelling a scale
 for the sequencers, keeping `chance` and `melody` in key, and changing key while
 a piece plays.
@@ -130,9 +129,10 @@ no hosted connector; the player and its supported-modules list come from the
 release, not from this repository.
 
 `fugue.development.author` packages a reusable voice or subgraph as a
-development, which requires the authoring and clean-audio policies: exposed
-ports and controls, names, version, and defaults that stay clean wherever it
-is dropped in, with an example development to start from.
+development, which requires the clean-audio policy and the `help` topics for
+writing a document: exposed ports and controls, names, version, and defaults
+that stay clean wherever it is dropped in, with an example development to
+start from.
 
 `fugue.invention.author` builds a new invention from a request, for external
 and in-graph agents: it plans the piece, writes one complete document, loads

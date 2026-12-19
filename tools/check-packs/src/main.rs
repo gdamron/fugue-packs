@@ -9,6 +9,7 @@ use fugue::pkg::{self, sample_pack, EntrySpec, PackageManifest, PackageProvider}
 use semver::Version;
 use serde_json::Value;
 
+mod help_topics;
 mod history;
 mod index;
 mod policy_help;
@@ -16,6 +17,7 @@ mod policy_when;
 mod size_caps;
 mod sizes;
 mod skill_links;
+mod tool_names;
 
 const USAGE: &str = "usage: check-packs [repository-root] [--base <git revision>]
        check-packs --sizes [repository-root]

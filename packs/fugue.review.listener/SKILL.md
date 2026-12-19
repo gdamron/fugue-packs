@@ -15,10 +15,10 @@ you heard against what the music is meant to do, and propose one change.
 
 ## Required policies
 
-- Before anything else, read [surfaces](policies/fugue.policy.surfaces.md):
-  whether this surface has the audio preview.
-- Before measuring a piece in the in-chat player, read
-  [the player](policies/fugue.policy.player.md).
+- Before anything else, call `help {"topic":"surfaces"}`: whether this
+  surface has the audio preview.
+- Before measuring a piece in the in-chat player, call
+  `help {"topic":"player"}`.
 - Before measuring anything, read
   [listening](policies/fugue.policy.listening.md).
 - Before judging the piece against its intent, read
@@ -40,18 +40,18 @@ you heard against what the music is meant to do, and propose one change.
 
 ## Procedure
 
-1. Recognize the surface as the surfaces policy says. The audio preview is
-   the local server's. In the in-chat player, read `get_meters` and
-   `preview_notes` from the player instead, once its tools are offered, skip to
+1. Recognize the surface as the surfaces topic says. The audio preview is
+   the local server's. In the in-chat player, call `read {"what":"levels"}` and
+   `read {"what":"notes_ahead"}` instead, once its tools are listed, skip to
    step 4 and say the piece was measured, not heard. On any other route, stop.
-2. Read `get_meters` for the whole output and `show_view` with view "scope"
-   on the voice in question, as the listening policy says. A paused piece has
-   nothing to measure yet; carry on to the preview.
+2. Call `read {"what":"levels"}` for the whole output and
+   `show {"view":"scope"}` on the voice in question, as the listening policy
+   says. A paused piece has nothing to measure yet; carry on to the preview.
 3. Get the bounded audio preview. It renders only a paused piece, from its
    start, as its document stands, without live control changes. If the piece
-   is playing, ask before pausing it, then call `pause_invention`. Call
-   `show_view` with view "audio" (10 seconds unless you ask for more, at most
-   30). Afterward, call `resume_invention` only if you paused it. The reply
+   is playing, ask before pausing it, then call `play {"do":"pause"}`. Call
+   `show {"view":"audio"}` (10 seconds unless you ask for more, at most 30).
+   Afterward, call `play {"do":"resume"}` only if you paused it. The reply
    names the audio's address, kept for 10 minutes: listen to it where your
    host can play it to you.
 4. Say what you heard against the musical-intent policy, using the
@@ -68,14 +68,14 @@ you heard against what the music is meant to do, and propose one change.
 Stop, say why, and say what the user can do next.
 
 - **No audio preview and no player tools on this surface.** The surfaces
-  policy decides, and says what the user's surface offers instead.
-- **Nothing is loaded.** `show_view` refuses, or no player is open; ask
+  topic decides, and says what the user's surface offers instead.
+- **Nothing is loaded.** `show` refuses, or no player is open; ask
   which piece to hear, and in the hosted route open it in the player. On a
   phone its tools come with the person's next message or a later one; until
   then say it is not measured yet, and never that the tools are missing.
-- **The piece cannot be rendered offline.** `show_view` says why (it records
+- **The piece cannot be rendered offline.** `show` says why (it records
   or streams, say). Critique from the meters and scope alone, and say so.
-- **Any other preview refusal.** Say the reason `show_view` gives, and
+- **Any other preview refusal.** Say the reason `show` gives, and
   critique from the meters and scope alone, or ask again when it says to.
 - **The user does not want the music paused.** Critique from the meters and
   scope alone, and say the preview was not heard.

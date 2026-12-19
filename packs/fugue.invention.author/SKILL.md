@@ -16,12 +16,14 @@ user meant: plan it, write it whole, load it, listen, then refine it.
 
 ## Required policies
 
-- Before writing, loading or changing the piece, or adding or editing a
-  script module, read [authoring](policies/fugue.policy.authoring.md).
-- Before loading it in the in-chat player (the hosted tools), read
-  [the player](policies/fugue.policy.player.md).
-- Before opening a .fyug file, or when asked how to keep the piece, read
-  [files](policies/fugue.policy.files.md).
+- Before writing or opening the piece, call `help {"topic":"first-piece"}`;
+  before adding or editing a script module, `help {"topic":"documents"}`.
+- Before changing a piece that is open, call `help {"topic":"edit"}` for its
+  structure and `help {"topic":"set"}` for its values.
+- Before opening it in the in-chat player (the hosted tools), call
+  `help {"topic":"player"}`.
+- Before opening a .fyug file, or when asked how to keep the piece, call
+  `help {"topic":"files"}`.
 - Before setting levels or envelopes, read
   [clean audio](policies/fugue.policy.clean-audio.md).
 - Before choosing what to change and when, read
@@ -71,22 +73,22 @@ user meant: plan it, write it whole, load it, listen, then refine it.
    - Give every module its own id. A repeated id loads without complaint
      and keeps only the last module.
    - Ports differ by type: `noise` has `noise.white` and `noise.pink`, not
-     an audio port. Check names with `describe_module` before you guess.
-3. **Load it** with `load_invention`. A refused load names what is wrong
-   and what the module takes: fix the document and load again. In the
+     an audio port. Check names with `describe` before you guess.
+3. **Open it** with `open`. A refused open names what is wrong and what the
+   module takes: fix the document and open it again. In the
    in-chat player, also pass the few controls most worth playing with.
    In the in-chat player, the person keeps the piece with Download piece
    or Download recording where the player shows them, and Share link
    otherwise; anyone with the link has it. Offer the desktop app only for
    something it adds, and name what it adds.
-4. **Listen** with `get_meters` while it plays, as the listening policy
-   says. In the in-chat player, read `get_meters` and `preview_notes` once its
-   tools are offered (on a phone, with the person's next message or a later
-   one). On a phone, until they are listed, say its levels are not read yet,
-   look again each turn, and never say the app or player lacks them.
+4. **Listen** with `read {"what":"levels"}` while it plays, as the listening
+   policy says. In the in-chat player, also call `read {"what":"notes_ahead"}`
+   once its tools are listed (on a phone, with the person's next message or a
+   later one). On a phone, until they are listed, say its levels are not read
+   yet, look again each turn, and never say the app or player lacks them.
 5. **Refine** as the musical-intent policy paces it, on both hosts: a
-   structural change through `apply_edits`, a value such as a level or a
-   tempo through `set_controls`. Listen again after each, and stop when it
+   structural change through `edit`, a value such as a level or a tempo
+   through `set`. Listen again after each, and stop when it
    matches the plan.
 
 ## Stop conditions
@@ -99,5 +101,5 @@ Stop, say why, and say what the user can do next.
 - **The request needs something Fugue lacks**: no module type does it, or
   a policy says it does not exist, such as a tuning or a swung melody line. Say so and
   offer the closest piece it can play.
-- **The same load is refused twice for one reason.** Show the user the
+- **The same open is refused twice for one reason.** Show the user the
   refusal instead of guessing again.

@@ -1,30 +1,23 @@
 //! The entry skill, `fugue.skill.entry`, checked against the repository's
 //! real `packs/`: the `/fugue` skill that recognizes the surface, names the
 //! route, has the piece authored and plays it through that route, leaving
-//! every rule to the policies it requires, each read when its task comes up.
+//! every rule to the policies it requires and the help topics it points at,
+//! each read when its task comes up.
 
 mod policy_support;
 mod skill_support;
 
 use std::process::Command;
 
-use policy_support::{code_spans, flat, pack, policy_text, repository};
+use policy_support::{code_spans, flat, pack, repository};
 use skill_support::{
     assert_body_fits, assert_first_party_skill, assert_names_exist, assert_pointers_say_when,
-    assert_requires_policies, assert_restates_no_policy, assert_thin_shape, pointer, section,
-    skill, HOSTED_TOOLS, INSTALL_URL, LOCAL_TOOLS,
+    assert_requires_policies, assert_restates_no_policy, assert_thin_shape, help_pointer,
+    help_topics_named, section, skill, HOSTED_TOOLS, INSTALL_URL, LOCAL_TOOLS,
 };
 
 const SKILL: &str = "fugue.skill.entry";
-const SURFACES: &str = "fugue.policy.surfaces";
-const POLICIES: [&str; 6] = [
-    "fugue.policy.authoring",
-    SURFACES,
-    "fugue.policy.player",
-    "fugue.policy.files",
-    "fugue.policy.clean-audio",
-    "fugue.policy.musical-intent",
-];
+const POLICIES: [&str; 2] = ["fugue.policy.clean-audio", "fugue.policy.musical-intent"];
 /// The command the plain chat step runs, from the skill's folder.
 const PREVIEW_COMMAND: &str = "python3 scripts/write_preview.py --player fyug-player.html \
     --modules fyug-player-modules.json --invention piece.json --out piece-preview.html";
@@ -62,22 +55,30 @@ fn the_entry_skill_is_a_first_party_skill_named_fugue() {
     assert!(!printed.contains(SKILL), "check-packs warns:\n{printed}");
 }
 
-/// The policies are required and linked, each by a pointer that says when
-/// to read it, and none is restated.
+/// The policies are required and linked, and the help topics pointed at,
+/// each by a pointer that says when to read it, and none is restated.
 #[test]
-fn the_entry_skill_requires_its_policies_without_restating_them() {
+fn the_entry_skill_requires_its_policies_and_topics_without_restating_them() {
     let skill = skill(SKILL);
     assert_requires_policies(&skill, &POLICIES);
     assert_pointers_say_when(&skill);
     assert_restates_no_policy(&skill);
-    assert!(pointer(&skill, SURFACES).starts_with("Before anything else"));
-    let files = pointer(&skill, "fugue.policy.files");
+    assert!(help_pointer(&skill, "surfaces").starts_with("Before anything else"));
+    let files = help_pointer(&skill, "files");
     assert!(files.contains(".fyug"), "{files}");
-    let authoring = pointer(&skill, "fugue.policy.authoring");
+    assert!(help_pointer(&skill, "player").contains("in-chat player"));
+    let documents = help_pointer(&skill, "documents");
     assert!(
-        authoring.contains("adding or editing a script module"),
-        "{authoring}"
+        documents.contains("adding or editing a script module"),
+        "{documents}"
     );
+    help_pointer(&skill, "first-piece");
+    for topic in help_topics_named(&skill) {
+        assert!(
+            policy_support::help_topics::is_topic(&topic),
+            "{topic} is not a topic the product serves"
+        );
+    }
 }
 
 /// Thin shape, within the issue's size limit, naming only real things.
@@ -103,9 +104,9 @@ fn the_procedure_recognizes_names_authors_and_plays() {
             .unwrap_or_else(|| panic!("the procedure should say `{needle}`"))
     };
     let steps = [
-        at("1. Recognize the surface as the surfaces policy says"),
+        at("1. Recognize the surface as the surfaces topic says"),
         at("2. Tell the user which route"),
-        at("3. Author or change the piece as the authoring policy says"),
+        at("3. Author or change the piece as the first-piece topic says"),
         at("4. Play it through the route"),
     ];
     assert!(
@@ -115,18 +116,17 @@ fn the_procedure_recognizes_names_authors_and_plays() {
     assert!(procedure.contains("`fugue.invention.author` skill is present"));
 }
 
-/// Every surface the surfaces policy routes has its step here, carried out
-/// by the right server's tools.
+/// Each of the five surfaces has its step here, carried out by the right
+/// server's tools.
 #[test]
-fn each_surface_in_the_surfaces_policy_has_its_step() {
-    let policy = policy_text(SURFACES);
-    let labels: Vec<&str> = policy
-        .split("\n- **")
-        .skip(1)
-        .filter_map(|bullet| bullet.split_once(":**").map(|(label, _)| label))
-        .collect();
-    assert_eq!(labels.len(), 5, "the policy's routes: {labels:?}");
-
+fn each_surface_has_its_step() {
+    let labels = [
+        "Local",
+        "Shell on the user's machine",
+        "Shell in a cloud session",
+        "Hosted",
+        "Plain chat",
+    ];
     let skill = skill(SKILL);
     let procedure = section(&skill.body, "Procedure");
     let step = |label: &str| -> String {
@@ -136,7 +136,7 @@ fn each_surface_in_the_surfaces_policy_has_its_step() {
             .map(flat)
             .unwrap_or_else(|| panic!("no step for `{label}`"))
     };
-    for label in &labels {
+    for label in labels {
         step(label);
     }
 
@@ -159,9 +159,9 @@ fn each_surface_in_the_surfaces_policy_has_its_step() {
     assert!(cloud.contains("Otherwise the preview file"));
     let hosted = step("Hosted");
     let spans = code_spans(&hosted);
-    assert_eq!(spans, ["check_invention", "load_invention"]);
+    assert_eq!(spans, ["check", "open"]);
     assert!(spans.iter().all(|s| HOSTED_TOOLS.contains(&s.as_str())));
-    assert!(hosted.contains("in-chat player, as the player policy says"));
+    assert!(hosted.contains("in-chat player, as the player topic says"));
     assert!(hosted.contains("player's own tools"));
     for words in [
         "On a phone they may come a message or more later",
@@ -223,7 +223,7 @@ fn the_stop_conditions_cover_the_three_dead_ends() {
             .unwrap_or_else(|| panic!("no stop for `{stop}`"));
         assert!(bullet.contains(next), "`{stop}` should offer `{next}`");
     }
-    assert!(stops.contains("`load_invention` refuses it by name, and so does the script"));
+    assert!(stops.contains("`open` refuses it by name, and so does the script"));
     assert!(
         !skill.body.contains("play_preview"),
         "the hosted tool's old name"

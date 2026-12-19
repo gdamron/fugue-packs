@@ -1,7 +1,8 @@
 //! The listening critique skill, `fugue.review.listener`, checked against
 //! the repository's real `packs/`: it hears the piece through the local
 //! server's audio preview and meters, judges it against musical intent and
-//! proposes one change, leaving every rule to the four policies it requires.
+//! proposes one change, leaving every rule to the three policies it requires
+//! and the two help topics it points at.
 
 mod policy_support;
 mod skill_support;
@@ -11,23 +12,16 @@ use std::process::Command;
 use policy_support::{code_spans, flat, repository};
 use skill_support::{
     assert_body_fits, assert_first_party_skill, assert_names_exist, assert_requires_policies,
-    assert_restates_no_policy, assert_thin_shape, section, skill, HOSTED_TOOLS, LISTENING_TOOLS,
-    LOCAL_TOOLS, PLAYER_TOOLS,
+    assert_restates_no_policy, assert_thin_shape, help_pointer, is_call, section, skill,
+    PLAYER_TOOLS,
 };
 
 const SKILL: &str = "fugue.review.listener";
-const POLICIES: [&str; 5] = [
+const POLICIES: [&str; 3] = [
     "fugue.policy.listening",
     "fugue.policy.musical-intent",
     "fugue.policy.clean-audio",
-    "fugue.policy.surfaces",
-    "fugue.policy.player",
 ];
-
-/// A local server tool, as the product lists it.
-fn is_local_tool(name: &str) -> bool {
-    LOCAL_TOOLS.contains(&name) || LISTENING_TOOLS.contains(&name)
-}
 
 /// In the in-chat player there is no audio preview: the critique comes from
 /// the player's levels and notes, and says it was measured, not heard.
@@ -36,7 +30,7 @@ fn in_the_in_chat_player_the_critique_is_measured_not_heard() {
     let skill = skill(SKILL);
     let procedure = flat(section(&skill.body, "Procedure"));
     for phrase in [
-        "In the in-chat player, read `get_meters` and `preview_notes` from the player instead",
+        "In the in-chat player, call `read {\"what\":\"levels\"}` and `read {\"what\":\"notes_ahead\"}` instead",
         "skip to step 4",
         "measured, not heard",
         "On any other route, stop",
@@ -46,9 +40,7 @@ fn in_the_in_chat_player_the_critique_is_measured_not_heard() {
             "should say `{phrase}`: {procedure}"
         );
     }
-    for tool in ["get_meters", "preview_notes"] {
-        assert!(PLAYER_TOOLS.contains(&tool), "{tool} is a player tool");
-    }
+    assert!(PLAYER_TOOLS.contains(&"read"), "read is a player tool");
     assert!(!skill.description.contains("local Fyug tools are missing"));
 }
 
@@ -78,14 +70,16 @@ fn the_listener_is_a_first_party_skill_for_external_agents() {
     assert!(!printed.contains(SKILL), "check-packs warns:\n{printed}");
 }
 
-/// The policies are required and linked, each by a pointer that says when
-/// to read it, and none is restated.
+/// The policies are required and linked, and the topics pointed at, each by
+/// a pointer that says when to read it, and none is restated.
 #[test]
-fn the_listener_requires_its_policies_without_restating_them() {
+fn the_listener_requires_its_policies_and_topics_without_restating_them() {
     let skill = skill(SKILL);
     assert_requires_policies(&skill, &POLICIES);
     skill_support::assert_pointers_say_when(&skill);
     assert_restates_no_policy(&skill);
+    assert!(help_pointer(&skill, "surfaces").starts_with("Before anything else"));
+    assert!(help_pointer(&skill, "player").contains("in-chat player"));
 }
 
 /// Thin shape, within the shared size limit, naming only real things.
@@ -109,8 +103,8 @@ fn the_procedure_measures_previews_judges_and_proposes_one_change() {
             .unwrap_or_else(|| panic!("the procedure should say `{needle}`"))
     };
     let steps = [
-        at("1. Recognize the surface as the surfaces policy says"),
-        at("2. Read `get_meters`"),
+        at("1. Recognize the surface as the surfaces topic says"),
+        at("2. Call `read {\"what\":\"levels\"}`"),
         at("3. Get the bounded audio preview"),
         at("4. Say what you heard against the musical-intent policy"),
         at("5. Propose one change"),
@@ -119,13 +113,13 @@ fn the_procedure_measures_previews_judges_and_proposes_one_change() {
         steps.windows(2).all(|pair| pair[0] < pair[1]),
         "{procedure}"
     );
-    assert!(procedure.contains("`show_view` with view \"scope\""));
-    // The preview is `show_view` with view "audio", which renders only a
-    // paused piece: pause, render, resume.
+    assert!(procedure.contains("`show {\"view\":\"scope\"}`"));
+    // The preview is `show` with view "audio", which renders only a paused
+    // piece: pause, render, resume.
     let preview = [
-        at("`pause_invention`"),
-        at("`show_view` with view \"audio\""),
-        at("`resume_invention`"),
+        at("`play {\"do\":\"pause\"}`"),
+        at("`show {\"view\":\"audio\"}`"),
+        at("`play {\"do\":\"resume\"}`"),
     ];
     assert!(
         preview.windows(2).all(|pair| pair[0] < pair[1]),
@@ -136,16 +130,16 @@ fn the_procedure_measures_previews_judges_and_proposes_one_change() {
     // The user's music is theirs: ask before pausing it, and resume only
     // what was paused here.
     assert!(at("ask before pausing it") < preview[0]);
-    assert!(procedure.contains("`resume_invention` only if you paused it"));
+    assert!(procedure.contains("`play {\"do\":\"resume\"}` only if you paused it"));
     let spans = code_spans(&procedure);
     assert!(!spans.is_empty());
     for span in &spans {
-        assert!(is_local_tool(span), "`{span}` is no local server tool");
+        assert!(is_call(span), "`{span}` is no call of a product tool");
     }
 }
 
 /// The stops, each with what the user can do next; whether a preview
-/// exists is the surfaces policy's call.
+/// exists is the surfaces topic's call.
 #[test]
 fn the_stop_conditions_cover_a_missing_preview_and_an_unheard_one() {
     let skill = skill(SKILL);
@@ -154,7 +148,7 @@ fn the_stop_conditions_cover_a_missing_preview_and_an_unheard_one() {
     for (stop, next) in [
         (
             "No audio preview and no player tools on this surface.",
-            "The surfaces policy decides",
+            "The surfaces topic decides",
         ),
         ("Any other preview refusal.", "Say the reason"),
         ("Nothing is loaded.", "open it in the player"),
@@ -181,7 +175,7 @@ fn the_stop_conditions_cover_a_missing_preview_and_an_unheard_one() {
     }
     for span in code_spans(&stops) {
         assert!(
-            is_local_tool(&span) || HOSTED_TOOLS.contains(&span.as_str()),
+            skill_support::LOCAL_TOOLS.contains(&span.as_str()),
             "`{span}` is no product tool"
         );
     }
