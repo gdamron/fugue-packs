@@ -1,6 +1,6 @@
 {
   "id": "fugue.policy.files",
-  "version": "2026.12.1",
+  "version": "2026.12.2",
   "kind": "policy",
   "license": "MIT",
   "authors": [
@@ -20,6 +20,11 @@
     "download"
   ],
   "when": "When the person wants to keep, download or share what was made, or open a downloaded .fyug file.",
+  "related": [
+    "fugue.policy.surfaces",
+    "fugue.policy.player"
+  ],
+  "for_person": "You can keep this piece as a file or a share link and open it again later.",
   "targets": [
     "external-agent"
   ],

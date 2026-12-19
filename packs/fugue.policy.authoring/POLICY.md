@@ -15,7 +15,9 @@ When you do not know which tool, view, module type, development, example,
 package or control fits, ask find in a few key words first: it returns a
 short ranked list of cards, each with the exact call or document fragment
 that uses it. A module type, development or example card names the
-describe_* call for its full detail.
+describe_* call for its full detail. For how to work rather than what
+exists, ask help: help {} lists its topics, and a find card for a task
+names the help call that reads one.
 describe_module_types({}) returns a terse index of module types (builtins
 only while idle; a loaded invention adds its developments).
 describe_module({"type":"mixer","config":{"levels":[0.25,0.25,0.25],"master":0.8}})
