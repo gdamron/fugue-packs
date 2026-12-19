@@ -111,6 +111,11 @@ found by, and `when`, one line (at most 200 characters) on when an agent
 should read it. A host that serves policies as guidance shows that line with
 the policy's text and finds the policy by its words; check-packs fails a
 `when` that is not one such line, or one declared by anything but a policy.
+A policy may name up to five other policies of this repository a reader may
+open next (`related`, by package id) and one line, at most 160 characters,
+the agent may pass on to the person in plain words (`for_person`, naming no
+tool or module). check-packs fails a `related` id that is not another policy
+here and a `for_person` that is not one such line.
 
 ## Skills
 

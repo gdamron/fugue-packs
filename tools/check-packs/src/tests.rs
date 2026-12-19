@@ -130,6 +130,64 @@ fn a_policy_says_when_to_read_it_in_one_line() {
     );
 }
 
+fn set_manifest_field(root: &Path, id: &str, field: &str, value: Value) {
+    let path = root.join("packs").join(id).join("fugue.pkg.json");
+    let mut manifest: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    manifest[field] = value;
+    fs::write(&path, serde_json::to_vec_pretty(&manifest).unwrap()).unwrap();
+}
+
+#[test]
+fn a_policy_names_related_policies_that_exist() {
+    let root = repository();
+    write_policy(root.path(), "fugue.test.rules", "POLICY.md", "# Rules\n");
+    write_policy(root.path(), "fugue.test.more", "POLICY.md", "# More\n");
+    set_manifest_field(
+        root.path(),
+        "fugue.test.rules",
+        "related",
+        json!(["fugue.test.more"]),
+    );
+    check_repository(root.path()).expect("an existing policy is accepted");
+
+    set_manifest_field(
+        root.path(),
+        "fugue.test.rules",
+        "related",
+        json!(["fugue.test.missing"]),
+    );
+    let error = check_repository(root.path()).unwrap_err();
+    assert!(
+        error.contains("fugue.test.rules") && error.contains("fugue.test.missing"),
+        "{error}"
+    );
+}
+
+#[test]
+fn a_policy_says_one_short_line_for_the_person() {
+    let root = repository();
+    write_policy(root.path(), "fugue.test.rules", "POLICY.md", "# Rules\n");
+    set_manifest_field(
+        root.path(),
+        "fugue.test.rules",
+        "for_person",
+        json!("I kept the levels low so nothing clips."),
+    );
+    check_repository(root.path()).expect("one short line is accepted");
+
+    set_manifest_field(
+        root.path(),
+        "fugue.test.rules",
+        "for_person",
+        json!("a".repeat(policy_help::MAX_FOR_PERSON_CHARS + 1)),
+    );
+    let error = check_repository(root.path()).unwrap_err();
+    assert!(
+        error.contains("fugue.test.rules") && error.contains("more than"),
+        "{error}"
+    );
+}
+
 #[test]
 fn the_pulse_demos_lock_each_shared_policy_once() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -150,7 +208,7 @@ fn the_pulse_demos_lock_each_shared_policy_once() {
             .filter(|package| package.id == policy)
             .collect();
         assert_eq!(locked.len(), 1, "{policy} is locked once");
-        assert_eq!(locked[0].version, "2026.12.0");
+        assert_eq!(locked[0].version, "2026.12.1");
     }
     for requirer in requirers {
         let package = resolved
@@ -160,8 +218,8 @@ fn the_pulse_demos_lock_each_shared_policy_once() {
         assert_eq!(
             package.dependencies[..2],
             [
-                "fugue.policy.clean-audio@2026.12.0",
-                "fugue.policy.musical-intent@2026.12.0"
+                "fugue.policy.clean-audio@2026.12.1",
+                "fugue.policy.musical-intent@2026.12.1"
             ],
             "{requirer} requires the real policies"
         );

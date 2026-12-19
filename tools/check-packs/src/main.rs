@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::error::Error;
 use std::fs;
@@ -11,6 +11,7 @@ use serde_json::Value;
 
 mod history;
 mod index;
+mod policy_help;
 mod policy_when;
 mod size_caps;
 mod sizes;
@@ -111,6 +112,7 @@ fn check_repository(root: &Path) -> Result<Checked, String> {
     directories.sort_by_key(|entry| entry.file_name());
 
     let mut packs = RepositoryPacks::default();
+    let mut raw_manifests = BTreeMap::new();
     let mut warnings = Vec::new();
     for directory in directories {
         // Readers of a packages directory (this check's agent resolution
@@ -141,7 +143,10 @@ fn check_repository(root: &Path) -> Result<Checked, String> {
                 manifest.id
             ));
         }
-        check_when(&manifest_path, &manifest)?;
+        raw_manifests.insert(
+            manifest.id.clone(),
+            check_policy_fields(&manifest_path, &manifest)?,
+        );
         warnings.extend(check_entry(&pack_root, &manifest)?);
         if packs.0.insert(manifest.id.clone(), manifest).is_some() {
             return Err(format!("duplicate package id `{directory_name}`"));
@@ -151,6 +156,7 @@ fn check_repository(root: &Path) -> Result<Checked, String> {
     if packs.0.is_empty() {
         return Err("packs directory contains no packages".to_string());
     }
+    check_related(&packs.0, &raw_manifests)?;
     for manifest in packs.0.values() {
         pkg::resolve_package(manifest, &packs).map_err(|error| {
             format!("{}: cannot resolve its requirements: {error}", manifest.id)
@@ -283,18 +289,41 @@ fn check_document(bytes: &[u8], manifest: &PackageManifest, entry: &str) -> Resu
         .map_err(|error| format!("{}: entry `{entry}`: {error}", manifest.id))
 }
 
-/// A policy's one line on when to read it, a field the engine does not read
-/// (see `policy_when`).
-fn check_when(manifest_path: &Path, manifest: &PackageManifest) -> Result<(), String> {
+/// What a policy declares about itself that the engine does not read: its
+/// one line on when to read it (see `policy_when`) and its one line for the
+/// person (see `policy_help`). Returns the manifest as written, for the
+/// checks that need the whole repository.
+fn check_policy_fields(manifest_path: &Path, manifest: &PackageManifest) -> Result<Value, String> {
     let bytes = fs::read(manifest_path)
         .map_err(|error| format!("cannot read {}: {error}", manifest_path.display()))?;
     let raw: Value = serde_json::from_slice(&bytes)
         .map_err(|error| format!("{}: {error}", manifest_path.display()))?;
     let is_policy = matches!(manifest.entry, EntrySpec::Policy { .. });
-    match policy_when::problem(&raw, is_policy) {
+    let problem = policy_when::problem(&raw, is_policy)
+        .or_else(|| policy_help::for_person_problem(&raw, is_policy));
+    match problem {
         Some(why) => Err(format!("{}: {why}", manifest.id)),
-        None => Ok(()),
+        None => Ok(raw),
     }
+}
+
+/// Each policy's `related` names other policies of this repository (see
+/// `policy_help`).
+fn check_related(
+    packs: &BTreeMap<String, PackageManifest>,
+    raw_manifests: &BTreeMap<String, Value>,
+) -> Result<(), String> {
+    let policies: BTreeSet<String> = packs
+        .values()
+        .filter(|manifest| matches!(manifest.entry, EntrySpec::Policy { .. }))
+        .map(|manifest| manifest.id.clone())
+        .collect();
+    for (id, raw) in raw_manifests {
+        let is_policy = policies.contains(id);
+        policy_help::related(raw, id, is_policy, &policies)
+            .map_err(|why| format!("{id}: {why}"))?;
+    }
+    Ok(())
 }
 
 /// A skill links each policy its manifest requires, and no other, each in a

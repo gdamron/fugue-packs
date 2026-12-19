@@ -194,7 +194,7 @@ pub fn assert_first_party_policy(id: &str) {
         .unwrap_or_else(|e| panic!("{id} should validate: {e}"));
     assert_eq!(manifest.id, id);
     assert_eq!(manifest.kind.as_str(), "policy");
-    assert_eq!(manifest.version, "2026.12.0");
+    assert_eq!(manifest.version, "2026.12.1");
     assert_eq!(manifest.license, "MIT");
     let raw: Value =
         serde_json::from_str(&fs::read_to_string(pack(id).join("fugue.pkg.json")).unwrap())
