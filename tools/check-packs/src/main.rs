@@ -18,6 +18,8 @@ mod size_caps;
 mod sizes;
 mod skill_links;
 mod tool_names;
+#[cfg(test)]
+mod tool_names_tests;
 
 const USAGE: &str = "usage: check-packs [repository-root] [--base <git revision>]
        check-packs --sizes [repository-root]
@@ -159,6 +161,13 @@ fn check_repository(root: &Path) -> Result<Checked, String> {
         return Err("packs directory contains no packages".to_string());
     }
     check_related(&packs.0, &raw_manifests)?;
+    let named = tool_names::check_pack_text(&packs_dir)?;
+    if !named.is_empty() {
+        return Err(format!(
+            "a pack names a tool the twelve replaced (see `tool_names::REMOVED`): {}",
+            named.join("; ")
+        ));
+    }
     for manifest in packs.0.values() {
         pkg::resolve_package(manifest, &packs).map_err(|error| {
             format!("{}: cannot resolve its requirements: {error}", manifest.id)

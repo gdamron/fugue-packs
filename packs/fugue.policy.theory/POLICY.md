@@ -43,7 +43,7 @@ scale as semitone offsets in `melody.degrees` from `melody.root_note`; raise
 ## Modulate while it plays
 
 There is no shared key: each module holds its own. Write them in one
-`set_controls` call, each with the same `when`.
+`set` call, each with the same `when`.
 
 To transpose, write `step_sequencer.root_note`, `cell_sequencer.root_note`,
 `melody.root_note`, `chance.key` and, for chords, `macro_oscillator.key`; up

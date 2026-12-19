@@ -43,7 +43,7 @@ fn every_name_the_policy_uses_exists_in_the_registry() {
     assert_names_exist(
         POLICY,
         &["step_sequencer", "cell_sequencer", "chance", "melody"],
-        &["set_controls", "when"],
+        &["set", "when"],
     );
 }
 

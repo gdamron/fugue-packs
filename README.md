@@ -36,7 +36,11 @@ cargo run --locked --manifest-path tools/check-packs/Cargo.toml -- .
 ```
 
 The checker validates every manifest with the Fugue library, verifies package
-layout and entry paths, and checks the top-level registry index. CI also runs the
+layout and entry paths, and checks the top-level registry index. It also fails
+on any file under `packs/` that names a tool the product no longer lists: the
+product has twelve tools (`find`, `help`, `describe`, `check`, `install`,
+`open`, `read`, `edit`, `set`, `play`, `show`, `keep`), and the names they
+replaced are in `tools/check-packs/src/tool_names.rs`. CI also runs the
 checker's unit tests, formatting, and Clippy.
 
 ## Registry index

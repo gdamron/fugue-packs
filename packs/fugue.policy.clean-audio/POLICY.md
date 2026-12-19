@@ -5,8 +5,8 @@ the listening. Keep what Fugue plays as clean as you meant it.
 
 ## Leave headroom
 
-Start every voice low. The authoring example gives three mixer channels 0.25
-each and a master of 0.8: begin there, and raise a level only after hearing
+Start every voice low. A first mixer gives three channels 0.25 each and a
+master of 0.8: begin there, and raise a level only after hearing
 it. Levels add, so a new voice comes with room made for it by lowering the
 others or the master. Delay feedback, reverb and resonance add level of their
 own. While building, keep peaks near 0.5; never leave a sustained peak at or

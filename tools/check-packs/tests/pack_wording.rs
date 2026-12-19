@@ -85,7 +85,10 @@ fn blocks(text: &str) -> Vec<String> {
 #[test]
 fn no_pack_claims_the_notes_read_has_a_default_number_of_bars() {
     for (path, text) in all_pack_text() {
-        for block in blocks(&text).iter().filter(|b| b.contains("notes_ahead")) {
+        for block in blocks(&text)
+            .iter()
+            .filter(|b| b.contains("notes_ahead") || b.contains("\"what\":\"notes\""))
+        {
             for sentence in sentences(block) {
                 let sentence = sentence.to_lowercase();
                 assert!(
