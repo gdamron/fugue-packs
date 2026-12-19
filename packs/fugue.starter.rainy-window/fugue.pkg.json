@@ -1,0 +1,23 @@
+{
+  "id": "fugue.starter.rainy-window",
+  "version": "2026.11.0",
+  "kind": "invention",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Grant Damron"
+    }
+  ],
+  "description": "Calm music for a rainy afternoon: soft rain, a warm low hum and a few slow bells, for reading, resting or winding down. It plays itself and never repeats exactly. Controls to show: rain.level (how hard it rains), drops.bias (how often a bell rings), room.decay (how long each bell lingers).",
+  "targets": [
+    "external-agent",
+    "in-graph-agent"
+  ],
+  "deps": [
+    "fugue.instruments.vibraphone@=2026.10.2",
+    "fugue.instruments.pad@=2026.10.3"
+  ],
+  "entry": {
+    "invention": "invention.json"
+  }
+}

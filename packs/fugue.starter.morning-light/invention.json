@@ -1,0 +1,57 @@
+{
+  "version": "1.0.0",
+  "title": "Morning Light",
+  "description": "Slow, glowing chords that brighten like a sunrise, with gentle bell notes on top. Bright music for waking up.",
+  "developments": [
+    { "name": "soft_bell", "ref": { "package": "fugue.instruments.vibraphone", "version": "2026.10.2" } },
+    { "name": "warm_pad", "ref": { "package": "fugue.instruments.pad", "version": "2026.10.3" } }
+  ],
+  "modules": [
+    { "id": "pace", "type": "clock", "name": "Pace", "config": { "bpm": 66.0, "beats_per_bar": 4 } },
+    { "id": "sparkle", "type": "chance", "name": "Bell notes", "config": { "mode": "independent", "bias": 0.3, "repetition": 0.5, "loop_length": 8 } },
+    { "id": "tune", "type": "melody", "config": { "root_note": 67, "degrees": [0, 2, 4, 7, 9, 12, 14, 16], "note_weights": [3, 1, 2, 3, 2, 2, 1, 1] } },
+    { "id": "bells", "type": "soft_bell", "name": "Bells", "config": { "release": 3.0, "brightness": 700.0 } },
+    {
+      "id": "low_notes",
+      "type": "step_sequencer",
+      "config": { "root_note": 43, "step_count": 8, "gate_length": 0.95, "pattern": [{ "note": 0 }, { "held": true }, { "note": -3 }, { "held": true }, { "note": 5 }, { "held": true }, { "note": 7 }, { "held": true }] }
+    },
+    { "id": "low", "type": "warm_pad", "config": { "attack": 1.5, "release": 4.0, "motion": 0.05 } },
+    {
+      "id": "high_notes",
+      "type": "step_sequencer",
+      "config": { "root_note": 55, "step_count": 8, "gate_length": 0.95, "pattern": [{ "note": 4 }, { "held": true }, { "note": 4 }, { "held": true }, { "note": 0 }, { "held": true }, { "note": 2 }, { "held": true }] }
+    },
+    { "id": "high", "type": "warm_pad", "config": { "attack": 1.5, "release": 4.0, "motion": 0.07 } },
+    { "id": "light", "type": "filter", "name": "Sunlight", "config": { "filter_type": "lowpass", "cutoff": 900.0, "cutoff_mod_depth": 500.0 } },
+    { "id": "dawn", "type": "lfo", "config": { "rate": 0.004, "phase": 0.75, "waveform": "sine" } },
+    { "id": "room", "type": "reverb", "name": "Room", "config": { "room_size": 0.8, "decay": 0.7, "damping": 0.5, "wet": 0.4, "dry": 0.8 } },
+    { "id": "mix", "type": "mixer", "config": { "channel_count": 3, "levels": [0.3, 0.3, 0.25], "pans": [-1.0, 1.0, 0.0], "master": 0.8 } },
+    { "id": "safety", "type": "limiter", "config": { "ceiling": -3.0 } },
+    { "id": "out", "type": "dac" }
+  ],
+  "connections": [
+    { "from": "pace", "from_port": "beat_x2", "to": "sparkle", "to_port": "clock" },
+    { "from": "sparkle", "from_port": "gate_1", "to": "tune", "to_port": "gate" },
+    { "from": "tune", "from_port": "gate", "to": "bells", "to_port": "gate" },
+    { "from": "tune", "from_port": "frequency", "to": "bells", "to_port": "frequency" },
+    { "from": "bells", "from_port": "audio", "to": "room", "to_port": "audio_left" },
+    { "from": "bells", "from_port": "audio", "to": "room", "to_port": "audio_right" },
+    { "from": "pace", "from_port": "beat_d4", "to": "low_notes", "to_port": "clock" },
+    { "from": "low_notes", "from_port": "frequency", "to": "low", "to_port": "frequency" },
+    { "from": "low_notes", "from_port": "gate", "to": "low", "to_port": "gate" },
+    { "from": "pace", "from_port": "beat_d4", "to": "high_notes", "to_port": "clock" },
+    { "from": "high_notes", "from_port": "frequency", "to": "high", "to_port": "frequency" },
+    { "from": "high_notes", "from_port": "gate", "to": "high", "to_port": "gate" },
+    { "from": "low", "from_port": "audio", "to": "light", "to_port": "audio" },
+    { "from": "high", "from_port": "audio", "to": "light", "to_port": "audio" },
+    { "from": "dawn", "from_port": "bipolar", "to": "light", "to_port": "cutoff_mod" },
+    { "from": "room", "from_port": "audio_left", "to": "mix", "to_port": "audio.0" },
+    { "from": "room", "from_port": "audio_right", "to": "mix", "to_port": "audio.1" },
+    { "from": "light", "from_port": "audio", "to": "mix", "to_port": "audio.2" },
+    { "from": "mix", "from_port": "audio_left", "to": "safety", "to_port": "audio_left" },
+    { "from": "mix", "from_port": "audio_right", "to": "safety", "to_port": "audio_right" },
+    { "from": "safety", "from_port": "audio_left", "to": "out", "to_port": "audio_left" },
+    { "from": "safety", "from_port": "audio_right", "to": "out", "to_port": "audio_right" }
+  ]
+}
