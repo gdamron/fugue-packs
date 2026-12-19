@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "title": "Soft Pulse Voice",
-  "description": "A restrained sine voice for short rhythmic studies.",
+  "description": "A reusable soft pulse voice with frequency and gate inputs.",
   "modules": [
     {
       "id": "osc",

@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "title": "Pulse Study",
-  "description": "A quiet 110 Hz pulse with a clean release between gestures.",
+  "description": "A minimal playable invention built from a steady, softly articulated pulse.",
   "modules": [
     {
       "id": "clock",
