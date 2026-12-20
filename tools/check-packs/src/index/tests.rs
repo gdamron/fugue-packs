@@ -73,3 +73,44 @@ fn the_root_index_holds_only_listed_sample_packages() {
         .unwrap_err()
         .contains("is not in registry/index.json"));
 }
+
+#[test]
+fn a_retired_pack_keeps_its_entries_and_any_other_missing_pack_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let packs = BTreeMap::new();
+    let kept = entry(
+        "fugue.policy.authoring",
+        "2026.11.3",
+        "packs:fugue.policy.authoring@2026.11.3",
+    );
+    check_registry(dir.path(), &packs, &[kept]).unwrap();
+    let unknown = entry("fugue.a.b", "1.0.0", "packs:fugue.a.b@1.0.0");
+    assert!(check_registry(dir.path(), &packs, &[unknown])
+        .unwrap_err()
+        .contains("names a pack this repository does not hold"));
+}
+
+#[test]
+fn a_retired_pack_that_comes_back_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let pack = dir.path().join("fugue.policy.authoring");
+    fs::create_dir_all(&pack).unwrap();
+    fs::write(pack.join("POLICY.md"), "# Authoring\n").unwrap();
+    fs::write(
+        pack.join("fugue.pkg.json"),
+        r#"{"id": "fugue.policy.authoring", "version": "2026.12.9", "kind": "policy",
+            "license": "MIT", "authors": [{"name": "A"}], "targets": ["external-agent"],
+            "entry": {"policy": "POLICY.md"}}"#,
+    )
+    .unwrap();
+    let manifest = fugue::pkg::parse_path(pack.join("fugue.pkg.json")).unwrap();
+    let packs = BTreeMap::from([(manifest.id.clone(), manifest)]);
+    let listed = entry(
+        "fugue.policy.authoring",
+        "2026.12.9",
+        "packs:fugue.policy.authoring@2026.12.9",
+    );
+    assert!(check_registry(dir.path(), &packs, &[listed])
+        .unwrap_err()
+        .contains("is retired"));
+}

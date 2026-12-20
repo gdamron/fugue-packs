@@ -3,8 +3,17 @@
 //! sits in a sentence that opens with when to read it ("Before opening the
 //! in-chat player, read ..."), not only with what the policy is about. A
 //! skill links exactly the policies its manifest requires.
+//!
+//! A skill also points at the product's help topics, as `help {"topic": "<id>"}`
+//! in a code span. The id must be one the product serves (`help_topics`),
+//! and a pointer under `## Required policies` opens its sentence the same way
+//! a policy link does.
 
 use std::collections::BTreeSet;
+
+use serde_json::Value;
+
+use crate::help_topics;
 
 /// The words a pointer's sentence may open with, each naming a moment.
 pub const TRIGGER_WORDS: [&str; 7] = ["Before", "When", "While", "Whenever", "After", "Once", "If"];
@@ -12,12 +21,38 @@ pub const TRIGGER_WORDS: [&str; 7] = ["Before", "When", "While", "Whenever", "Af
 /// The marker every policy link starts with: `[name](policies/<id>.md)`.
 const LINK: &str = "](policies/";
 
-/// What is wrong with the policy links of a skill's text, given the ids its
-/// manifest requires (version ranges already removed). Empty when nothing is.
+/// The heading the pointers to what a skill reads sit under.
+const REQUIRED: &str = "Required policies";
+
+/// What is wrong with the policy links and help pointers of a skill's text,
+/// given the ids its manifest requires (version ranges already removed).
+/// Empty when nothing is.
 pub fn problems(text: &str, required: &[String]) -> Vec<String> {
     let mut problems = Vec::new();
     let mut linked = BTreeSet::new();
-    for block in blocks(text) {
+    for (heading, block) in sectioned_blocks(text) {
+        for (topic, at) in help_pointers(&block) {
+            let Some(topic) = topic else {
+                problems.push(format!(
+                    "a help pointer has no topic: `{}`",
+                    excerpt(&block)
+                ));
+                continue;
+            };
+            if !help_topics::is_topic(&topic) {
+                problems.push(format!(
+                    "points at the help topic `{topic}`, which the product does not serve"
+                ));
+            }
+            if heading == REQUIRED && !opens_with_trigger(sentence_before(&block, at)) {
+                problems.push(format!(
+                    "points at the help topic `{topic}` without saying when to read it: start \
+                     the sentence with one of {}, not `{}`",
+                    TRIGGER_WORDS.join(", "),
+                    excerpt(sentence_before(&block, at))
+                ));
+            }
+        }
         let mut rest = block.as_str();
         let mut offset = 0;
         while let Some(found) = rest.find(LINK) {
@@ -69,34 +104,45 @@ fn link_id(after: &str) -> Option<String> {
 
 /// The text's headings, paragraphs and list items outside its frontmatter
 /// and fenced code, each with its line breaks and indents collapsed to single
-/// spaces and its list or heading marker removed.
-fn blocks(text: &str) -> Vec<String> {
+/// spaces and its list or heading marker removed, and the `##` heading it
+/// sits under (empty before the first).
+fn sectioned_blocks(text: &str) -> Vec<(String, String)> {
     let body = text
         .strip_prefix("---\n")
         .and_then(|rest| rest.split_once("\n---\n"))
         .map_or(text, |(_, body)| body);
-    let mut blocks: Vec<String> = Vec::new();
+    let mut blocks: Vec<(String, String)> = Vec::new();
+    let mut heading = String::new();
     let mut current: Option<String> = None;
     let mut fenced = false;
+    fn flush(blocks: &mut Vec<(String, String)>, current: &mut Option<String>, heading: &str) {
+        if let Some(block) = current.take() {
+            blocks.push((heading.to_string(), block));
+        }
+    }
     for line in body.lines() {
         let trimmed = line.trim();
         if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
             fenced = !fenced;
-            blocks.extend(current.take());
+            flush(&mut blocks, &mut current, &heading);
             continue;
         }
         if fenced || trimmed.is_empty() {
-            blocks.extend(current.take());
+            flush(&mut blocks, &mut current, &heading);
             continue;
         }
         if trimmed.starts_with('#') {
-            blocks.extend(current.take());
-            blocks.push(trimmed.trim_start_matches('#').trim().to_string());
+            flush(&mut blocks, &mut current, &heading);
+            let title = trimmed.trim_start_matches('#').trim().to_string();
+            if trimmed.starts_with("## ") {
+                heading = title.clone();
+            }
+            blocks.push((heading.clone(), title));
             continue;
         }
         match list_item(trimmed) {
             Some(item) => {
-                blocks.extend(current.take());
+                flush(&mut blocks, &mut current, &heading);
                 current = Some(item.to_string());
             }
             None => match current.as_mut() {
@@ -108,8 +154,39 @@ fn blocks(text: &str) -> Vec<String> {
             },
         }
     }
-    blocks.extend(current);
+    flush(&mut blocks, &mut current, &heading);
     blocks
+}
+
+/// The help pointers in `block`: each code span that opens `help {`, with
+/// the topic its object names (none when it names no string) and the byte
+/// offset of the span's opening backtick, which the sentence before it ends
+/// at. `help {}` asks for the index and names no topic: it is no pointer.
+fn help_pointers(block: &str) -> Vec<(Option<String>, usize)> {
+    let mut found = Vec::new();
+    let mut offset = 0;
+    for (n, part) in block.split('`').enumerate() {
+        // Odd parts sit between backticks.
+        if n % 2 == 1 {
+            if let Some(object) = part.strip_prefix("help ") {
+                match serde_json::from_str::<Value>(object) {
+                    Ok(Value::Object(fields)) if fields.is_empty() => {}
+                    Ok(Value::Object(fields)) => {
+                        let topic = fields
+                            .get("topic")
+                            .and_then(Value::as_str)
+                            .map(str::to_string);
+                        found.push((topic, offset - 1));
+                    }
+                    // A call that is not a JSON object names no topic anyone
+                    // could check: it is a pointer with no topic.
+                    _ => found.push((None, offset - 1)),
+                }
+            }
+        }
+        offset += part.len() + 1;
+    }
+    found
 }
 
 /// The item's text when `line` starts a list item (`- `, `* ` or `12. `).
@@ -237,5 +314,53 @@ mod tests {
     fn ignores_links_in_fenced_code() {
         let text = format!("{FRONT}```\n[x](policies/fugue.test.x.md)\n```\n");
         assert!(problems(&text, &[]).is_empty());
+    }
+
+    #[test]
+    fn accepts_a_help_pointer_that_says_when_and_names_a_served_topic() {
+        let text = format!(
+            "{FRONT}## Required policies\n\n- Before writing a piece, call\n  \
+             `help {{\"topic\": \"first-piece\"}}`.\n- When it clicks, read the \
+             `clean-audio/headroom` section with `help {{\"topic\":\"clean-audio/headroom\"}}`.\n"
+        );
+        let found = problems(&text, &[]);
+        assert!(found.is_empty(), "{found:?}");
+    }
+
+    #[test]
+    fn rejects_a_help_pointer_to_a_topic_the_product_does_not_serve() {
+        let text = format!("{FRONT}- Before playing, call `help {{\"topic\":\"made-up\"}}`.\n");
+        let found = problems(&text, &[]);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains("made-up"), "{found:?}");
+    }
+
+    #[test]
+    fn a_required_help_pointer_must_say_when_to_read_it() {
+        let text = format!(
+            "{FRONT}## Required policies\n\n- The editing topic is `help {{\"topic\":\"edit\"}}`.\n"
+        );
+        let found = problems(&text, &[]);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains("without saying when"), "{found:?}");
+        // Outside the required section only the topic is held.
+        let text = format!("{FRONT}## Procedure\n\n1. See `help {{\"topic\":\"edit\"}}`.\n");
+        assert!(problems(&text, &[]).is_empty());
+    }
+
+    #[test]
+    fn a_help_pointer_without_a_topic_is_named_and_the_bare_index_call_is_not() {
+        let text = format!("{FRONT}- Before playing, call `help {{\"section\":\"x\"}}`.\n");
+        assert_eq!(problems(&text, &[]).len(), 1);
+        let text = format!("{FRONT}- Before playing, call `help {{}}`.\n");
+        assert!(problems(&text, &[]).is_empty());
+    }
+
+    #[test]
+    fn a_help_call_that_is_not_a_json_object_is_a_pointer_with_no_topic() {
+        let text = format!("{FRONT}- Before playing, call `help {{topic: \"edit\"}}`.\n");
+        let found = problems(&text, &[]);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains("no topic"), "{found:?}");
     }
 }

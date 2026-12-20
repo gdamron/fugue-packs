@@ -1,6 +1,6 @@
 {
   "id": "fugue.development.author",
-  "version": "2026.11.1",
+  "version": "2026.12.0",
   "kind": "skill",
   "license": "MIT",
   "authors": [
@@ -14,10 +14,7 @@
     "in-graph-agent"
   ],
   "policies": [
-    "fugue.policy.authoring@^2026.11.1",
-    "fugue.policy.clean-audio@^2026.11.0",
-    "fugue.policy.player@^2026.11.0",
-    "fugue.policy.files@^2026.11.0"
+    "fugue.policy.clean-audio@^2026.11.0"
   ],
   "examples": [
     "examples/glass-mallet.development.json",

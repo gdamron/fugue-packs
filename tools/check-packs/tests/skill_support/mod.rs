@@ -17,10 +17,10 @@ use fugue::pkg::{check_skill_package, parse_path};
 use fugue::ModuleRegistry;
 use serde_json::Value;
 
+pub use tools::is_call;
 use tools::is_command;
-use tools::AUTHORING_TOOLS;
 // Each skill's test uses some of these, not all.
-pub use tools::{HOSTED_TOOLS, INSTALL_URL, LISTENING_TOOLS, LOCAL_TOOLS, PLAYER_TOOLS};
+pub use tools::{HOSTED_TOOLS, INSTALL_URL, LOCAL_TOOLS, PLAYER_TOOLS};
 
 use crate::policy_support::{
     assert_text_fragments_load, british_spellings, code_spans, pack, policy_text, problem_with,
@@ -29,7 +29,6 @@ use crate::policy_support::{
 
 mod format;
 pub use format::{format_fields, interface_names};
-pub use tools::DEVELOPMENT_TOOLS;
 
 /// The sections of the thin skill shape, and nothing else.
 pub const SECTIONS: [&str; 6] = [
@@ -188,21 +187,16 @@ pub fn assert_restates_no_policy(skill: &Skill) {
     }
 }
 
-/// Every code span in the prose is a product tool or command (`tools`), one
-/// of `others` (a skill id, a slash command), or a module type, `type.key`
-/// or `type.control=value` the registry has; every fragment loads; and the
-/// spelling is American.
+/// Every code span in the prose is one of the twelve product tools, a call of
+/// one (`read {"what":"levels"}`, with a `help` topic the product serves), a
+/// command (`tools`), one of `others` (a skill id, a slash command), or a
+/// module type, `type.key` or `type.control=value` the registry has; every
+/// fragment loads; and the spelling is American.
 pub fn assert_names_exist(skill: &Skill, others: &[&str]) {
     let registry = ModuleRegistry::default();
     let (prose, _) = split_fences(&skill.body);
     let known = |span: &str| {
-        LOCAL_TOOLS.contains(&span)
-            || AUTHORING_TOOLS.contains(&span)
-            || HOSTED_TOOLS.contains(&span)
-            || LISTENING_TOOLS.contains(&span)
-            || PLAYER_TOOLS.contains(&span)
-            || others.contains(&span)
-            || is_command(span)
+        LOCAL_TOOLS.contains(&span) || others.contains(&span) || is_command(span) || is_call(span)
     };
     let problems: Vec<String> = code_spans(&prose)
         .iter()
@@ -243,4 +237,39 @@ pub fn assert_pointers_say_when(skill: &Skill) {
     for policy in &skill.policies {
         pointer(skill, policy);
     }
+}
+
+/// The item of `## Required policies` that points at the help topic `topic`
+/// as `help {"topic":"<topic>"}`, on one line: it opens with when to read it.
+pub fn help_pointer(skill: &Skill, topic: &str) -> String {
+    let items = section(&skill.body, "Required policies");
+    let call = [
+        format!("`help {{\"topic\":\"{topic}\"}}`"),
+        format!("`help {{\"topic\": \"{topic}\"}}`"),
+    ];
+    let item = items
+        .split("\n- ")
+        .map(|item| item.trim_start_matches("- ").trim_start_matches('\n'))
+        .find(|item| {
+            let flat = item.split_whitespace().collect::<Vec<_>>().join(" ");
+            call.iter().any(|call| flat.contains(call.as_str()))
+        })
+        .unwrap_or_else(|| panic!("no pointer to the help topic {topic}"));
+    let flat = item.split_whitespace().collect::<Vec<_>>().join(" ");
+    let first = flat.split([' ', ',']).next().unwrap_or_default();
+    assert!(
+        TRIGGER_WORDS.contains(&first),
+        "the pointer to {topic} does not say when to read it: {flat}"
+    );
+    flat
+}
+
+/// The help topics the skill points at, anywhere in its body.
+pub fn help_topics_named(skill: &Skill) -> Vec<String> {
+    let (prose, _) = split_fences(&skill.body);
+    code_spans(&prose)
+        .iter()
+        .filter_map(|span| span.strip_prefix("help ")?.parse::<Value>().ok())
+        .filter_map(|object| object.get("topic")?.as_str().map(str::to_string))
+        .collect()
 }

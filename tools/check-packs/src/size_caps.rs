@@ -23,8 +23,6 @@ pub enum Kind {
 pub const POLICY: usize = 3_000;
 /// The three core policies (clean audio, listening, musical intent).
 pub const CORE_POLICY: usize = 2_500;
-/// The surfaces policy, and the ceiling for the two it was split from.
-pub const SURFACES: usize = 4_600;
 /// A skill's body, unless it has its own cap below.
 pub const SKILL: usize = 5_000;
 /// The entry skill's body.
@@ -41,9 +39,7 @@ pub fn cap(id: &str) -> usize {
 
 /// Every policy and skill pack, with its cap (none: uncapped).
 pub const CAPS: &[(&str, Kind, Option<usize>)] = &[
-    ("fugue.policy.authoring", Kind::Policy, None),
     ("fugue.policy.clean-audio", Kind::Policy, Some(CORE_POLICY)),
-    ("fugue.policy.files", Kind::Policy, Some(POLICY)),
     ("fugue.policy.harmony", Kind::Policy, Some(POLICY)),
     ("fugue.policy.listening", Kind::Policy, Some(CORE_POLICY)),
     (
@@ -51,9 +47,7 @@ pub const CAPS: &[(&str, Kind, Option<usize>)] = &[
         Kind::Policy,
         Some(CORE_POLICY),
     ),
-    ("fugue.policy.player", Kind::Policy, Some(POLICY)),
     ("fugue.policy.rhythm", Kind::Policy, Some(POLICY)),
-    ("fugue.policy.surfaces", Kind::Policy, Some(SURFACES)),
     ("fugue.policy.theory", Kind::Policy, Some(POLICY)),
     ("fugue.demo.pulse-skill", Kind::Skill, None),
     ("fugue.development.author", Kind::Skill, Some(SKILL)),

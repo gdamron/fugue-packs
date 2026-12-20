@@ -33,6 +33,16 @@ pub(crate) const REGISTRY: &str = "registry/index.json";
 /// The index fyug releases read from GitHub.
 pub(crate) const ROOT: &str = "index.json";
 
+/// The packs retired from this repository. A retired pack has no files here
+/// but its entries stay, since an entry is permanent and a piece pinned to one
+/// of its versions still installs; it gets no new version.
+pub(crate) const RETIRED: &[&str] = &[
+    "fugue.policy.authoring",
+    "fugue.policy.files",
+    "fugue.policy.player",
+    "fugue.policy.surfaces",
+];
+
 const PACKS: &str = "packs:";
 const SAMPLES: &str = "samples:";
 const KEYS: [&str; 3] = ["id", "version", "source"];
@@ -152,7 +162,8 @@ pub(crate) fn parse(bytes: &[u8], name: &str) -> Result<Vec<Entry>, String> {
 }
 
 /// The registry index lists every pack at its current version, never the
-/// same version twice, and nothing the repository does not describe.
+/// same version twice, and nothing the repository does not describe, except
+/// the entries of a retired pack.
 fn check_registry(
     root: &Path,
     packs: &BTreeMap<String, PackageManifest>,
@@ -204,7 +215,15 @@ fn check_registry(
                     return refuse(format!("is newer than the repository's version, {current}"));
                 }
             }
+            None if RETIRED.contains(&entry.id.as_str()) => {}
             None => return refuse("names a pack this repository does not hold".into()),
+        }
+    }
+    for id in RETIRED {
+        if packs.contains_key(*id) {
+            return Err(format!(
+                "{REGISTRY}: {id} is retired (its entries stay) but this repository holds it again"
+            ));
         }
     }
     for manifest in packs.values() {

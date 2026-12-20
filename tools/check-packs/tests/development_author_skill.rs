@@ -1,7 +1,8 @@
 //! The development author skill, `fugue.development.author`, checked against
 //! the repository's real `packs/`: the skill that packages a reusable voice
-//! or subgraph as a development, leaving every rule to the authoring and
-//! clean-audio policies, with an example development that drops in cleanly.
+//! or subgraph as a development, leaving every rule to the clean-audio policy
+//! and the help topics it points at, with an example development that drops
+//! in cleanly.
 
 mod policy_support;
 mod skill_support;
@@ -16,16 +17,11 @@ use serde_json::{json, Value};
 use skill_support::{
     assert_body_fits, assert_first_party_skill, assert_names_exist, assert_pointers_say_when,
     assert_requires_policies, assert_restates_no_policy, assert_thin_shape, format_fields,
-    interface_names, pointer, section, skill, DEVELOPMENT_TOOLS, HOSTED_TOOLS, PLAYER_TOOLS,
+    help_pointer, interface_names, section, skill, HOSTED_TOOLS, LOCAL_TOOLS, PLAYER_TOOLS,
 };
 
 const SKILL: &str = "fugue.development.author";
-const POLICIES: [&str; 4] = [
-    "fugue.policy.authoring",
-    "fugue.policy.clean-audio",
-    "fugue.policy.player",
-    "fugue.policy.files",
-];
+const POLICIES: [&str; 1] = ["fugue.policy.clean-audio"];
 const DEVELOPMENT: &str = "examples/glass-mallet.development.json";
 const TRIAL: &str = "examples/glass-mallet-trial.json";
 /// The bundled developments whose interface the skill tells authors to share.
@@ -75,20 +71,24 @@ fn the_development_author_is_a_first_party_skill() {
     assert!(!printed.contains(SKILL), "check-packs warns:\n{printed}");
 }
 
-/// The four policies are required and linked, none is restated, and each
-/// link says when to open it.
+/// The policy is required and linked, none is restated, and each link and
+/// help pointer says when to read it.
 #[test]
-fn the_development_author_requires_its_policies_without_restating_them() {
+fn the_development_author_requires_its_policy_and_topics_without_restating_them() {
     let skill = skill(SKILL);
     assert_requires_policies(&skill, &POLICIES);
     assert_restates_no_policy(&skill);
     assert_pointers_say_when(&skill);
-    assert!(pointer(&skill, "fugue.policy.authoring").contains("adding or editing a script module"));
-    assert!(pointer(&skill, "fugue.policy.files").contains(".fyug"));
+    assert!(help_pointer(&skill, "documents").contains("adding or editing a script module"));
+    assert!(help_pointer(&skill, "files").contains(".fyug"));
+    assert!(help_pointer(&skill, "player").contains("in-chat player"));
+    for topic in ["first-piece", "install"] {
+        help_pointer(&skill, topic);
+    }
 }
 
 /// The code spans of `sentence`, without the ones it says are missing
-/// (``no `install_package` ``).
+/// (``no `install` ``).
 fn spans_present(sentence: &str) -> Vec<&str> {
     sentence
         .split('`')
@@ -116,9 +116,10 @@ fn with_only_the_hosted_tools_the_development_lives_in_the_piece() {
     assert!(hosted.len() >= 3, "{hosted:?}");
     for sentence in &hosted {
         for span in spans_present(sentence) {
-            let tool = span.contains('_') && !span.contains('.');
+            let name = span.split(' ').next().unwrap_or_default();
+            let tool = LOCAL_TOOLS.contains(&name);
             assert!(
-                !tool || HOSTED_TOOLS.contains(&span) || PLAYER_TOOLS.contains(&span),
+                !tool || HOSTED_TOOLS.contains(&name) || PLAYER_TOOLS.contains(&name),
                 "`{span}` is not a hosted tool: {sentence}"
             );
         }
@@ -127,7 +128,7 @@ fn with_only_the_hosted_tools_the_development_lives_in_the_piece() {
         "write it inline as a `definition` in the piece's own `developments`",
         "say plainly that the instrument lives only in that piece",
         "Mention the desktop app only when the person asks to reuse it in other pieces",
-        "Install it with `install_package`",
+        "Install it with `install`",
     ] {
         assert!(body.contains(phrase), "should say `{phrase}`: {body}");
     }
@@ -147,7 +148,6 @@ fn the_development_author_is_thin_short_and_names_only_what_exists() {
     names.extend(interface_names(&pack(EFFECTS[0].0).join(EFFECTS[0].1)));
     names.extend(interface_names(&example(DEVELOPMENT)));
     let mut others: Vec<&str> = names.iter().map(String::as_str).collect();
-    others.extend(DEVELOPMENT_TOOLS);
     others.push("fugue.pkg.json");
     assert_names_exist(&skill, &others);
 }
