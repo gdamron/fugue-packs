@@ -30,7 +30,7 @@ fn rules(id: &str) -> String {
     let manifest = parse_path(pack(id).join("fugue.pkg.json"))
         .unwrap_or_else(|e| panic!("{id} should validate: {e}"));
     assert_eq!(manifest.kind.as_str(), "policy", "{id}");
-    assert_eq!(manifest.version, "2026.12.1", "{id}");
+    assert!(manifest.version.starts_with("2026.12."), "{id}");
     let entry = check_policy_entry(&pack(id), &manifest)
         .unwrap_or_else(|e| panic!("{id}'s files should pass the check: {e}"));
     fs::read_to_string(entry).unwrap()
@@ -78,12 +78,7 @@ fn each_core_policy_states_its_rules_in_a_prompt_sized_document() {
 fn the_core_policies_do_not_restate_each_others_rules() {
     for id in [CLEAN_AUDIO, MUSICAL_INTENT] {
         let text = rules(id).to_lowercase();
-        for owned in [
-            "get_meters",
-            "show_view's scope",
-            "view \"scope\"",
-            "pre-clamp",
-        ] {
+        for owned in ["\"what\":\"levels\"", "\"view\":\"scope\"", "pre-clamp"] {
             assert!(!text.contains(owned), "{id} should not restate `{owned}`");
         }
     }

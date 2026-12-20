@@ -13,17 +13,17 @@ have it.
 
 ## The peak meter reads before the clamp
 
-get_meters reports linear levels where 1.0 is full scale, before the clamp.
-A peak above 1.0 is an over that the output flattens: lower the levels. Peak
-says how hot, RMS how loud. If audio_clock_ms has not moved since your last
-read, the levels are stale. A rising non_finite_samples means a module
-produced NaN or infinity: find it before judging anything else.
+`read {"what":"levels"}` reports linear levels where 1.0 is full scale,
+before the clamp. A peak above 1.0 is an over that the output flattens: lower
+the levels. Peak says how hot, RMS how loud. If audio_clock_ms has not moved
+since your last read, the levels are stale. A rising non_finite_samples means
+a module produced NaN or infinity: find it before judging anything else.
 
 ## A scope shows one module
 
-show_view's scope (view "scope") shows the signal of the module you name,
-ahead of the output stage, so its clipping line is a warning. Confirm with
-get_meters, because the sum is what the speakers receive.
+`show {"view":"scope"}` shows the signal of the module you name, ahead of
+the output stage, so its clipping line is a warning. Confirm with
+`read {"what":"levels"}`, because the sum is what the speakers receive.
 
 ## Measure after the change lands
 

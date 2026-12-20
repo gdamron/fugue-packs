@@ -208,7 +208,8 @@ fn the_pulse_demos_lock_each_shared_policy_once() {
             .filter(|package| package.id == policy)
             .collect();
         assert_eq!(locked.len(), 1, "{policy} is locked once");
-        assert_eq!(locked[0].version, "2026.12.1");
+        let current = packs.0[policy].version.clone();
+        assert_eq!(locked[0].version, current);
     }
     for requirer in requirers {
         let package = resolved
@@ -218,8 +219,11 @@ fn the_pulse_demos_lock_each_shared_policy_once() {
         assert_eq!(
             package.dependencies[..2],
             [
-                "fugue.policy.clean-audio@2026.12.1",
-                "fugue.policy.musical-intent@2026.12.1"
+                format!("fugue.policy.clean-audio@{}", packs.0[policies[0]].version),
+                format!(
+                    "fugue.policy.musical-intent@{}",
+                    packs.0[policies[1]].version
+                )
             ],
             "{requirer} requires the real policies"
         );
