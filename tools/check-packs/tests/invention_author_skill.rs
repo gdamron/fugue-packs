@@ -36,11 +36,12 @@ const POLICIES: [&str; 6] = [
     MUSIC_POLICIES[2],
 ];
 
-/// A first-party skill for both kinds of agent, and the repository passes
+/// A first-party skill for external agents (it points at help topics, and
+/// an in-graph agent has no help tool), and the repository passes
 /// check-packs with it, warning about nothing.
 #[test]
-fn the_authoring_skill_is_a_first_party_skill_for_both_agents() {
-    assert_first_party_skill(SKILL, &["external-agent", "in-graph-agent"]);
+fn the_authoring_skill_is_a_first_party_skill_for_external_agents() {
+    assert_first_party_skill(SKILL, &["external-agent"]);
     let skill = skill(SKILL);
     assert_eq!(skill.name, "fugue-invention-author");
     let description = skill.description.to_lowercase();

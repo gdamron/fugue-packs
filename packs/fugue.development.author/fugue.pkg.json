@@ -1,6 +1,6 @@
 {
   "id": "fugue.development.author",
-  "version": "2026.12.0",
+  "version": "2026.12.1",
   "kind": "skill",
   "license": "MIT",
   "authors": [
@@ -10,8 +10,7 @@
   ],
   "description": "Packages a reusable voice or subgraph as a development: its exposed ports and controls, names, version, and defaults that stay clean wherever it is dropped in. With only the hosted tools, it defines the instrument inside the piece's own document.",
   "targets": [
-    "external-agent",
-    "in-graph-agent"
+    "external-agent"
   ],
   "policies": [
     "fugue.policy.clean-audio@^2026.11.0"

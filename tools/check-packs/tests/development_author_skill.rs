@@ -40,11 +40,12 @@ fn example(file: &str) -> PathBuf {
     pack(SKILL).join(file)
 }
 
-/// The pack is a first-party skill for both targets, and the repository
+/// The pack is a first-party skill for external agents (it points at help
+/// topics, and an in-graph agent has no help tool), and the repository
 /// passes check-packs with it, warning about nothing.
 #[test]
 fn the_development_author_is_a_first_party_skill() {
-    assert_first_party_skill(SKILL, &["external-agent", "in-graph-agent"]);
+    assert_first_party_skill(SKILL, &["external-agent"]);
     let skill = skill(SKILL);
     assert_eq!(skill.name, "fugue-development-author");
     let description = skill.description.to_lowercase();

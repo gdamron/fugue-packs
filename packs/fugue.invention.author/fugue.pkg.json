@@ -1,6 +1,6 @@
 {
   "id": "fugue.invention.author",
-  "version": "2026.12.1",
+  "version": "2026.12.2",
   "kind": "skill",
   "license": "MIT",
   "authors": [
@@ -10,8 +10,7 @@
   ],
   "description": "Builds a new invention from a request: plans the piece, writes one complete document, loads it, listens and refines it.",
   "targets": [
-    "external-agent",
-    "in-graph-agent"
+    "external-agent"
   ],
   "policies": [
     "fugue.policy.clean-audio@^2026.11.0",
