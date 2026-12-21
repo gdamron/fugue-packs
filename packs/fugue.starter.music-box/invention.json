@@ -1,0 +1,66 @@
+{
+  "version": "1.0.0",
+  "title": "Music Box",
+  "description": "A small, sweet tune on chiming bells with a light echo, like a wind-up music box. For bedtime, or as a gift.",
+  "modules": [
+    { "id": "pace", "type": "clock", "name": "Pace", "config": { "bpm": 72.0, "beats_per_bar": 3 } },
+    {
+      "id": "tune",
+      "type": "step_sequencer",
+      "config": {
+        "root_note": 72,
+        "step_count": 48,
+        "pattern": [
+          { "note": 7 }, { "note": null }, { "note": 4 }, { "note": null }, { "note": 7 }, { "note": null },
+          { "note": 9 }, { "note": null }, { "note": null }, { "note": null }, { "note": 7 }, { "note": null },
+          { "note": 4 }, { "note": null }, { "note": 2 }, { "note": null }, { "note": 4 }, { "note": null },
+          { "note": 0 }, { "note": null }, { "note": null }, { "note": null }, { "note": -5 }, { "note": null },
+          { "note": 2 }, { "note": null }, { "note": 4 }, { "note": null }, { "note": 7 }, { "note": null },
+          { "note": 12 }, { "note": null }, { "note": null }, { "note": null }, { "note": 9 }, { "note": null },
+          { "note": 7 }, { "note": null }, { "note": 4 }, { "note": null }, { "note": 2 }, { "note": null },
+          { "note": 0 }, { "note": null }, { "note": -5 }, { "note": null }, { "note": 0 }, { "note": null }
+        ]
+      }
+    },
+    { "id": "bells", "type": "resonator", "name": "Bells", "config": { "model": "modal", "structure": 0.35, "brightness": 0.4, "damping": 0.68, "position": 0.25, "polyphony": 4, "level": 0.7 } },
+    {
+      "id": "low_notes",
+      "type": "step_sequencer",
+      "config": {
+        "root_note": 48,
+        "step_count": 21,
+        "pattern": [
+          { "note": 12 }, { "note": null }, { "note": null }, { "note": 9 }, { "note": null }, { "note": null }, { "note": 7 }, { "note": null }, { "note": null },
+          { "note": 12 }, { "note": null }, { "note": null }, { "note": 7 }, { "note": null }, { "note": null }, { "note": 9 }, { "note": null }, { "note": null },
+          { "note": 7 }, { "note": null }, { "note": null }
+        ]
+      }
+    },
+    { "id": "low_bells", "type": "resonator", "config": { "model": "modal", "structure": 0.35, "brightness": 0.35, "damping": 0.7, "position": 0.25, "polyphony": 2, "level": 0.7 } },
+    { "id": "echo", "type": "delay", "name": "Echo", "config": { "division": "dotted_8th_note", "feedback": 0.25 } },
+    { "id": "mix", "type": "mixer", "config": { "channel_count": 4, "levels": [1.0, 1.0, 0.9, 0.35], "pans": [-0.5, 0.5, 0.0, 0.3], "master": 1.0 } },
+    { "id": "room", "type": "reverb", "name": "Room", "config": { "room_size": 0.6, "decay": 0.6, "damping": 0.5, "wet": 0.3, "dry": 0.9 } },
+    { "id": "safety", "type": "limiter", "config": { "ceiling": -3.0 } },
+    { "id": "out", "type": "dac" }
+  ],
+  "connections": [
+    { "from": "pace", "from_port": "beat_x2", "to": "tune", "to_port": "clock" },
+    { "from": "tune", "from_port": "frequency", "to": "bells", "to_port": "frequency" },
+    { "from": "tune", "from_port": "gate", "to": "bells", "to_port": "strum" },
+    { "from": "pace", "from_port": "beat", "to": "low_notes", "to_port": "clock" },
+    { "from": "low_notes", "from_port": "frequency", "to": "low_bells", "to_port": "frequency" },
+    { "from": "low_notes", "from_port": "gate", "to": "low_bells", "to_port": "strum" },
+    { "from": "bells", "from_port": "audio", "to": "echo", "to_port": "audio" },
+    { "from": "pace", "from_port": "bpm", "to": "echo", "to_port": "bpm" },
+    { "from": "bells", "from_port": "odd", "to": "mix", "to_port": "audio.0" },
+    { "from": "bells", "from_port": "even", "to": "mix", "to_port": "audio.1" },
+    { "from": "low_bells", "from_port": "audio", "to": "mix", "to_port": "audio.2" },
+    { "from": "echo", "from_port": "audio", "to": "mix", "to_port": "audio.3" },
+    { "from": "mix", "from_port": "audio_left", "to": "room", "to_port": "audio_left" },
+    { "from": "mix", "from_port": "audio_right", "to": "room", "to_port": "audio_right" },
+    { "from": "room", "from_port": "audio_left", "to": "safety", "to_port": "audio_left" },
+    { "from": "room", "from_port": "audio_right", "to": "safety", "to_port": "audio_right" },
+    { "from": "safety", "from_port": "audio_left", "to": "out", "to_port": "audio_left" },
+    { "from": "safety", "from_port": "audio_right", "to": "out", "to_port": "audio_right" }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "fugue.starter.focus-loop",
+  "version": "2026.11.0",
+  "kind": "invention",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Grant Damron"
+    }
+  ],
+  "description": "Steady background music for work, study or any long stretch of concentration: a soft, even pulse over a low hum, with no tune to get stuck in your head. It slowly brightens and dims and never ends. Controls to show: pace.bpm (how fast the pulse goes), pulse.decay (how long each note rings), hum.level (how loud the low hum is).",
+  "targets": [
+    "external-agent",
+    "in-graph-agent"
+  ],
+  "deps": [
+    "fugue.instruments.marimba@=2026.10.2",
+    "fugue.instruments.pad@=2026.10.3"
+  ],
+  "entry": {
+    "invention": "invention.json"
+  }
+}
