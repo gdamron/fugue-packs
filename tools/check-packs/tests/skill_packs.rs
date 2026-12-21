@@ -173,6 +173,25 @@ fn a_well_formed_skill_pack_passes() {
 // ---------------------------------------------------------------------------
 
 #[test]
+fn a_skill_for_in_graph_agents_that_points_at_help_fails_naming_the_target() {
+    // An in-graph agent gets the skill in its prompt with no help tool, so a
+    // help pointer is one it cannot follow; external agents can.
+    let pointing = skill_text(
+        "name: pack-skill",
+        "description: Shapes a phrase.",
+        "# Skill\n\nWhen opening a piece, call `help {\"topic\":\"open\"}`.",
+    );
+    let both = json!({"targets": ["external-agent", "in-graph-agent"]});
+    let run = check(repository_with_skill(&pointing, both, &[]).path());
+    assert_fails_naming(&run, &[SKILL_ID, "in-graph-agent", "help"]);
+    let external = check(repository_with_skill(&pointing, json!({}), &[]).path());
+    assert!(external.success, "{}", external.output);
+    let plain = json!({"targets": ["in-graph-agent"]});
+    let quiet = check(repository_with_skill(&good_skill(), plain, &[]).path());
+    assert!(quiet.success, "{}", quiet.output);
+}
+
+#[test]
 fn a_skill_pack_with_no_frontmatter_fails_the_run_naming_the_problem() {
     let repo = repository_with_skill("# A heading and no frontmatter\n", json!({}), &[]);
     assert_fails_naming(&check(repo.path()), &["SKILL.md"]);

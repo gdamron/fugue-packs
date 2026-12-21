@@ -348,7 +348,14 @@ fn check_policy_links(entry: &Path, manifest: &PackageManifest) -> Result<(), St
         .flatten()
         .map(|policy| policy.split('@').next().unwrap_or_default().to_string())
         .collect();
-    let problems = skill_links::problems(&text, &required);
+    let mut problems = skill_links::problems(&text, &required);
+    if manifest.targets.contains(&pkg::Target::InGraphAgent) && skill_links::points_at_help(&text) {
+        problems.push(
+            "targets in-graph-agent but points at help topics, which an in-graph agent \
+             (with no help tool) cannot follow: target external-agent only"
+                .to_string(),
+        );
+    }
     if problems.is_empty() {
         return Ok(());
     }

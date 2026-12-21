@@ -139,7 +139,7 @@ that stay clean wherever it is dropped in, with an example development to
 start from.
 
 `fugue.invention.author` builds a new invention from a request, for external
-and in-graph agents: it plans the piece, writes one complete document, loads
+agents: it plans the piece, writes one complete document, loads
 it, listens and refines it, and ships a small example invention.
 
 `fugue.review.listener` is a listening critique for external agents: it

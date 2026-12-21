@@ -7,7 +7,9 @@
 //! A skill also points at the product's help topics, as `help {"topic": "<id>"}`
 //! in a code span. The id must be one the product serves (`help_topics`),
 //! and a pointer under `## Required policies` opens its sentence the same way
-//! a policy link does.
+//! a policy link does. A skill that points at help topics is for external
+//! agents only: an in-graph agent gets the skill folded into its prompt with
+//! no `help` tool to follow the pointer.
 
 use std::collections::BTreeSet;
 
@@ -23,6 +25,14 @@ const LINK: &str = "](policies/";
 
 /// The heading the pointers to what a skill reads sit under.
 const REQUIRED: &str = "Required policies";
+
+/// Whether the skill's text points at a help topic anywhere outside its
+/// frontmatter and fenced code.
+pub fn points_at_help(text: &str) -> bool {
+    sectioned_blocks(text)
+        .iter()
+        .any(|(_, block)| !help_pointers(block).is_empty())
+}
 
 /// What is wrong with the policy links and help pointers of a skill's text,
 /// given the ids its manifest requires (version ranges already removed).
