@@ -69,6 +69,7 @@
     {"id": "fugue.starter.amaras-box", "version": "2026.12.0", "source": "packs:fugue.starter.amaras-box@2026.12.0"},
     {"id": "fugue.starter.bwv772", "version": "2026.12.4", "source": "packs:fugue.starter.bwv772@2026.12.4"},
     {"id": "fugue.starter.bwv772", "version": "2026.12.5", "source": "packs:fugue.starter.bwv772@2026.12.5"},
-    {"id": "fugue.starter.bwv772", "version": "2026.12.6", "source": "packs:fugue.starter.bwv772@2026.12.6"}
+    {"id": "fugue.starter.bwv772", "version": "2026.12.6", "source": "packs:fugue.starter.bwv772@2026.12.6"},
+    {"id": "fugue.starter.rainy-window", "version": "2026.12.0", "source": "packs:fugue.starter.rainy-window@2026.12.0"}
   ]
 }
