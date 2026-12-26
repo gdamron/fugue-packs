@@ -1,0 +1,811 @@
+{
+  "version": "1.0.0",
+  "title": "Rainy Window",
+  "description": "Distant rain on the glass, slow swelling strings and a few soft bells. Calm music for reading or winding down.",
+  "main_clock": "pace",
+  "developments": [
+    {
+      "name": "soft_bell",
+      "ref": {"package": "fugue.instruments.vibraphone", "version": "2026.12.1"}
+    },
+    {"name": "chorus", "ref": {"package": "fugue.effects.chorus", "version": "2026.12.0"}},
+    {
+      "name": "bowed_strings",
+      "definition": {
+        "version": "1.0.0",
+        "title": "Bowed Strings",
+        "description": "Two slightly detuned bowed players on one note, with their own vibrato, that swell in slowly and brighten as they do.",
+        "modules": [
+          {
+            "id": "sharp",
+            "type": "curve",
+            "name": "Player 1 tuning",
+            "config": {
+              "points": [[0, 0], [1000, 1003.5]]
+            }
+          },
+          {
+            "id": "flat",
+            "type": "curve",
+            "name": "Player 2 tuning",
+            "config": {
+              "points": [[0, 0], [1000, 996.2]]
+            }
+          },
+          {
+            "id": "player_1",
+            "type": "oscillator",
+            "name": "Player 1",
+            "config": {"waveform": "sawtooth", "frequency_mod_depth": 1.0}
+          },
+          {
+            "id": "player_2",
+            "type": "oscillator",
+            "name": "Player 2",
+            "config": {"waveform": "sawtooth", "frequency_mod_depth": 1.0}
+          },
+          {
+            "id": "swell",
+            "type": "adsr",
+            "name": "Swell",
+            "config": {"attack": 4.2, "decay": 2.5, "sustain": 0.6, "release": 3.4}
+          },
+          {
+            "id": "bow",
+            "type": "filter",
+            "name": "Bow brightness",
+            "config": {
+              "filter_type": "lowpass",
+              "cutoff": 350.0,
+              "cutoff_mod_depth": 1700.0,
+              "resonance": 0.05
+            }
+          },
+          {
+            "id": "level",
+            "type": "vca",
+            "name": "Level"
+          }
+        ],
+        "connections": [
+          {"from": "sharp", "from_port": "value", "to": "player_1", "to_port": "frequency"},
+          {"from": "flat", "from_port": "value", "to": "player_2", "to_port": "frequency"},
+          {"from": "player_1", "from_port": "audio", "to": "bow", "to_port": "audio"},
+          {"from": "player_2", "from_port": "audio", "to": "bow", "to_port": "audio"},
+          {"from": "swell", "from_port": "envelope", "to": "bow", "to_port": "cutoff_mod"},
+          {"from": "swell", "from_port": "envelope", "to": "level", "to_port": "level"},
+          {"from": "bow", "from_port": "audio", "to": "level", "to_port": "audio"}
+        ],
+        "inputs": [
+          {"name": "frequency", "to": "sharp", "to_port": "value"},
+          {"name": "frequency", "to": "flat", "to_port": "value"},
+          {"name": "gate", "to": "swell", "to_port": "gate"},
+          {"name": "vibrato_1", "to": "player_1", "to_port": "frequency_mod"},
+          {"name": "vibrato_2", "to": "player_2", "to_port": "frequency_mod"}
+        ],
+        "outputs": [{"name": "audio", "from": "level", "from_port": "audio"}],
+        "controls": [
+          {"name": "attack", "module": "swell", "control": "attack"},
+          {"name": "release", "module": "swell", "control": "release"},
+          {"name": "brightness", "module": "bow", "control": "cutoff_mod_depth"},
+          {"name": "vibrato", "module": "player_1", "control": "frequency_mod_depth"},
+          {"name": "vibrato", "module": "player_2", "control": "frequency_mod_depth"}
+        ]
+      }
+    },
+    {
+      "name": "string_line",
+      "definition": {
+        "version": "1.0.0",
+        "title": "String Line",
+        "description": "One string part's notes. The shared choice picks its settled or its leaning note for each chord. It enters a little late, by a different amount each time, and can sit some chords out.",
+        "modules": [
+          {
+            "id": "first",
+            "type": "step_sequencer",
+            "name": "Settled notes",
+            "config": {"root_note": 0, "step_count": 16}
+          },
+          {
+            "id": "other",
+            "type": "step_sequencer",
+            "name": "Leaning notes",
+            "config": {"root_note": 0, "step_count": 16}
+          },
+          {
+            "id": "sit_out",
+            "type": "chance",
+            "name": "Sits out",
+            "config": {"rate": "div2", "steps": 0.4, "spread": 0.5, "value_bias": 0.0}
+          },
+          {
+            "id": "is_first",
+            "type": "curve",
+            "name": "Settled",
+            "config": {
+              "points": [[0.4999, 1], [0.5, 0]]
+            }
+          },
+          {
+            "id": "is_other",
+            "type": "curve",
+            "name": "Leaning",
+            "config": {
+              "points": [[0.4999, 0], [0.5, 1]]
+            }
+          },
+          {
+            "id": "first_pitch",
+            "type": "vca",
+            "name": "First pitch"
+          },
+          {
+            "id": "other_pitch",
+            "type": "vca",
+            "name": "Other pitch"
+          },
+          {
+            "id": "pitch",
+            "type": "vca",
+            "name": "Pitch"
+          },
+          {
+            "id": "plays",
+            "type": "curve",
+            "name": "Plays this chord",
+            "config": {
+              "points": [[0.4999, 1], [0.5, 0]]
+            }
+          },
+          {
+            "id": "entry",
+            "type": "chance",
+            "name": "Entry",
+            "config": {"mode": "independent", "bias": 1.0, "rate": "div2", "jitter": 0.2}
+          },
+          {
+            "id": "bow_on",
+            "type": "vca",
+            "name": "Bow starts"
+          },
+          {
+            "id": "off_the_change",
+            "type": "curve",
+            "name": "Not at the chord change",
+            "config": {
+              "points": [[0, 1], [0.5, 0]]
+            }
+          },
+          {
+            "id": "bow_held",
+            "type": "vca",
+            "name": "Bow held"
+          },
+          {
+            "id": "bowed",
+            "type": "sustain",
+            "name": "Note as bowed"
+          }
+        ],
+        "connections": [
+          {"from": "first", "from_port": "frequency", "to": "first_pitch", "to_port": "audio"},
+          {"from": "is_first", "from_port": "value", "to": "first_pitch", "to_port": "level"},
+          {"from": "first_pitch", "from_port": "audio", "to": "pitch", "to_port": "audio"},
+          {"from": "other", "from_port": "frequency", "to": "other_pitch", "to_port": "audio"},
+          {"from": "is_other", "from_port": "value", "to": "other_pitch", "to_port": "level"},
+          {"from": "other_pitch", "from_port": "audio", "to": "pitch", "to_port": "audio"},
+          {"from": "entry", "from_port": "gate_1", "to": "bow_on", "to_port": "audio"},
+          {"from": "plays", "from_port": "value", "to": "bow_on", "to_port": "level"},
+          {"from": "entry", "from_port": "tick", "to": "off_the_change", "to_port": "value"},
+          {"from": "off_the_change", "from_port": "value", "to": "bow_held", "to_port": "audio"},
+          {"from": "plays", "from_port": "value", "to": "bow_held", "to_port": "level"},
+          {"from": "bow_on", "from_port": "audio", "to": "bowed", "to_port": "gate"},
+          {"from": "bow_held", "from_port": "audio", "to": "bowed", "to_port": "pedal"},
+          {"from": "sit_out", "from_port": "value_3", "to": "plays", "to_port": "value"}
+        ],
+        "inputs": [
+          {"name": "clock", "to": "first", "to_port": "clock"},
+          {"name": "clock", "to": "other", "to_port": "clock"},
+          {"name": "clock", "to": "sit_out", "to_port": "clock"},
+          {"name": "clock", "to": "entry", "to_port": "clock"},
+          {"name": "choice", "to": "is_first", "to_port": "value"},
+          {"name": "choice", "to": "is_other", "to_port": "value"}
+        ],
+        "outputs": [
+          {"name": "frequency", "from": "pitch", "from_port": "audio"},
+          {"name": "gate", "from": "bowed", "from_port": "gate"}
+        ],
+        "controls": [
+          {"name": "settled_notes", "module": "first", "control": "pattern"},
+          {"name": "leaning_notes", "module": "other", "control": "pattern"},
+          {"name": "sits_out", "module": "sit_out", "control": "value_bias"},
+          {"name": "lateness", "module": "entry", "control": "jitter"},
+          {"name": "entry_rate", "module": "entry", "control": "rate"}
+        ]
+      }
+    },
+    {
+      "name": "bell_echo",
+      "definition": {
+        "version": "1.0.0",
+        "title": "Bell Echo",
+        "description": "Picks one string part for each bell and gives its note, raised into the bells' octave.",
+        "modules": [
+          {
+            "id": "is_first_violins",
+            "type": "curve",
+            "name": "Echoes the first violins",
+            "config": {
+              "points": [[0.3299, 1], [0.33, 0]]
+            }
+          },
+          {
+            "id": "first_violins_note",
+            "type": "vca",
+            "name": "Note from the first violins"
+          },
+          {
+            "id": "is_violas",
+            "type": "curve",
+            "name": "Echoes the violas",
+            "config": {
+              "points": [[0.3299, 0], [0.33, 1], [0.6599, 1], [0.66, 0]]
+            }
+          },
+          {
+            "id": "violas_note",
+            "type": "vca",
+            "name": "Note from the violas"
+          },
+          {
+            "id": "violas_raised",
+            "type": "curve",
+            "name": "Violas, raised",
+            "config": {
+              "points": [[0, 0], [1000, 2000]]
+            }
+          },
+          {
+            "id": "is_cellos",
+            "type": "curve",
+            "name": "Echoes the cellos",
+            "config": {
+              "points": [[0.6599, 0], [0.66, 1]]
+            }
+          },
+          {
+            "id": "cellos_note",
+            "type": "vca",
+            "name": "Note from the cellos"
+          },
+          {
+            "id": "cellos_raised",
+            "type": "curve",
+            "name": "Cellos, raised",
+            "config": {
+              "points": [[0, 0], [1000, 4000]]
+            }
+          },
+          {
+            "id": "note",
+            "type": "vca",
+            "name": "Bell note"
+          }
+        ],
+        "connections": [
+          {
+            "from": "is_first_violins",
+            "from_port": "value",
+            "to": "first_violins_note",
+            "to_port": "level"
+          },
+          {"from": "first_violins_note", "from_port": "audio", "to": "note", "to_port": "audio"},
+          {"from": "is_violas", "from_port": "value", "to": "violas_note", "to_port": "level"},
+          {"from": "violas_note", "from_port": "audio", "to": "note", "to_port": "audio"},
+          {"from": "violas_raised", "from_port": "value", "to": "violas_note", "to_port": "audio"},
+          {"from": "is_cellos", "from_port": "value", "to": "cellos_note", "to_port": "level"},
+          {"from": "cellos_note", "from_port": "audio", "to": "note", "to_port": "audio"},
+          {"from": "cellos_raised", "from_port": "value", "to": "cellos_note", "to_port": "audio"}
+        ],
+        "inputs": [
+          {"name": "pick", "to": "is_first_violins", "to_port": "value"},
+          {"name": "first_violins", "to": "first_violins_note", "to_port": "audio"},
+          {"name": "pick", "to": "is_violas", "to_port": "value"},
+          {"name": "violas", "to": "violas_raised", "to_port": "value"},
+          {"name": "pick", "to": "is_cellos", "to_port": "value"},
+          {"name": "cellos", "to": "cellos_raised", "to_port": "value"}
+        ],
+        "outputs": [{"name": "frequency", "from": "note", "from_port": "audio"}],
+        "controls": []
+      }
+    }
+  ],
+  "modules": [
+    {
+      "id": "pace",
+      "type": "clock",
+      "name": "Pace",
+      "config": {"bpm": 52.0, "beats_per_bar": 4}
+    },
+    {
+      "id": "patter_left",
+      "type": "macro_oscillator",
+      "name": "Patter, left",
+      "config": {
+        "model": "particle_noise",
+        "frequency": 3600.0,
+        "timbre": 0.8,
+        "harmonics": 0.5,
+        "morph": 0.53,
+        "level": 1.0
+      }
+    },
+    {
+      "id": "patter_right",
+      "type": "macro_oscillator",
+      "name": "Patter, right",
+      "config": {
+        "model": "particle_noise",
+        "frequency": 4300.0,
+        "timbre": 0.815,
+        "harmonics": 0.5,
+        "morph": 0.53,
+        "level": 1.0
+      }
+    },
+    {
+      "id": "window_drops",
+      "type": "macro_oscillator",
+      "name": "Drops on the glass",
+      "config": {
+        "model": "particle_noise",
+        "frequency": 2200.0,
+        "timbre": 0.42,
+        "harmonics": 0.5,
+        "morph": 0.57,
+        "level": 1.0
+      }
+    },
+    {
+      "id": "gusts",
+      "type": "chance",
+      "name": "Gusts",
+      "config": {"steps": 0.0, "spread": 0.9}
+    },
+    {
+      "id": "gust_level",
+      "type": "curve",
+      "name": "Gust strength",
+      "config": {
+        "points": [[0, 0.45], [1, 1.0]]
+      }
+    },
+    {
+      "id": "rain",
+      "type": "mixer",
+      "name": "Rain",
+      "config": {
+        "channel_count": 5,
+        "levels": [1, 1, 0.7, 1, 1],
+        "pans": [-0.8, 0.8, 0.25, -0.9, 0.9],
+        "master": 0.5
+      }
+    },
+    {
+      "id": "rain_far_left",
+      "type": "filter",
+      "name": "Rain distance, left",
+      "config": {"filter_type": "lowpass", "cutoff": 7000.0}
+    },
+    {
+      "id": "rain_far_right",
+      "type": "filter",
+      "name": "Rain distance, right",
+      "config": {"filter_type": "lowpass", "cutoff": 7000.0}
+    },
+    {
+      "id": "drops",
+      "type": "chance",
+      "name": "Bells",
+      "config": {"mode": "independent", "bias": 0.267, "jitter": 0.6, "steps": 0.4, "spread": 1.0}
+    },
+    {
+      "id": "bell_notes",
+      "type": "bell_echo",
+      "name": "Bell notes"
+    },
+    {
+      "id": "bell",
+      "type": "soft_bell",
+      "name": "Bell",
+      "config": {"voice_count": 2, "attack": 0.015, "release": 4.5, "brightness": 500.0}
+    },
+    {
+      "id": "harmony",
+      "type": "chance",
+      "name": "Tension",
+      "config": {"rate": "div2", "steps": 0.4, "spread": 0.5, "value_bias": 0.4}
+    },
+    {
+      "id": "basses_notes",
+      "type": "string_line",
+      "name": "Basses part",
+      "config": {
+        "settled_notes": "[40, {\"held\": true}, 43, {\"held\": true}, 42, {\"held\": true}, 45, {\"held\": true}, 48, {\"held\": true}, 47, {\"held\": true}, 45, {\"held\": true}, 47, {\"held\": true}]",
+        "leaning_notes": "[40, {\"held\": true}, 40, {\"held\": true}, 38, {\"held\": true}, 41, {\"held\": true}, 36, {\"held\": true}, 43, {\"held\": true}, 38, {\"held\": true}, 35, {\"held\": true}]",
+        "sits_out": 0,
+        "lateness": 0.08
+      }
+    },
+    {
+      "id": "basses",
+      "type": "bowed_strings",
+      "name": "Basses",
+      "config": {"voice_count": 2, "vibrato": 0.25, "attack": 3.6}
+    },
+    {
+      "id": "cellos_notes",
+      "type": "string_line",
+      "name": "Cellos part",
+      "config": {
+        "settled_notes": "[47, {\"held\": true}, 50, {\"held\": true}, 50, {\"held\": true}, 52, {\"held\": true}, 55, {\"held\": true}, 55, {\"held\": true}, 52, {\"held\": true}, 54, {\"held\": true}]",
+        "leaning_notes": "[52, {\"held\": true}, 50, {\"held\": true}, 45, {\"held\": true}, 48, {\"held\": true}, 52, {\"held\": true}, 50, {\"held\": true}, 50, {\"held\": true}, 52, {\"held\": true}]",
+        "sits_out": 0,
+        "lateness": 0.16
+      }
+    },
+    {
+      "id": "cellos",
+      "type": "bowed_strings",
+      "name": "Cellos",
+      "config": {"voice_count": 2, "vibrato": 0.6, "attack": 4.0}
+    },
+    {
+      "id": "violas_notes",
+      "type": "string_line",
+      "name": "Violas part",
+      "config": {
+        "settled_notes": "[55, {\"held\": true}, 57, {\"held\": true}, 57, {\"held\": true}, 55, {\"held\": true}, 59, {\"held\": true}, 59, {\"held\": true}, 57, {\"held\": true}, 57, {\"held\": true}]",
+        "leaning_notes": "[59, {\"held\": true}, 55, {\"held\": true}, 54, {\"held\": true}, 55, {\"held\": true}, 57, {\"held\": true}, 57, {\"held\": true}, 57, {\"held\": true}, 59, {\"held\": true}]",
+        "sits_out": 0,
+        "lateness": 0.22
+      }
+    },
+    {
+      "id": "violas",
+      "type": "bowed_strings",
+      "name": "Violas",
+      "config": {"voice_count": 2, "vibrato": 1.0, "attack": 4.4}
+    },
+    {
+      "id": "second_violins_notes",
+      "type": "string_line",
+      "name": "Second violins part",
+      "config": {
+        "settled_notes": "[62, {\"held\": true}, 64, {\"held\": true}, 64, {\"held\": true}, 60, {\"held\": true}, 64, {\"held\": true}, 62, {\"held\": true}, 60, {\"held\": true}, 62, {\"held\": true}]",
+        "leaning_notes": "[66, {\"held\": true}, 59, {\"held\": true}, 61, {\"held\": true}, 62, {\"held\": true}, 66, {\"held\": true}, 66, {\"held\": true}, 60, {\"held\": true}, 60, {\"held\": true}]",
+        "sits_out": 0,
+        "lateness": 0.28
+      }
+    },
+    {
+      "id": "second_violins",
+      "type": "bowed_strings",
+      "name": "Second violins",
+      "config": {"voice_count": 2, "vibrato": 1.7, "attack": 4.8}
+    },
+    {
+      "id": "first_violins_notes",
+      "type": "string_line",
+      "name": "First violins part",
+      "config": {
+        "settled_notes": "[67, {\"held\": true}, 71, {\"held\": true}, 69, {\"held\": true}, 71, {\"held\": true}, 74, {\"held\": true}, 71, {\"held\": true}, 67, {\"held\": true}, 66, {\"held\": true}]",
+        "leaning_notes": "[71, {\"held\": true}, 74, {\"held\": true}, 71, {\"held\": true}, 69, {\"held\": true}, 76, {\"held\": true}, 74, {\"held\": true}, 71, {\"held\": true}, 66, {\"held\": true}]",
+        "sits_out": 0,
+        "lateness": 0.32
+      }
+    },
+    {
+      "id": "first_violins",
+      "type": "bowed_strings",
+      "name": "First violins",
+      "config": {"voice_count": 2, "vibrato": 2.6, "attack": 5.3}
+    },
+    {
+      "id": "inner_violins_notes",
+      "type": "string_line",
+      "name": "Inner violins part",
+      "config": {
+        "settled_notes": "[64, {\"held\": true}, 67, {\"held\": true}, 66, {\"held\": true}, 64, {\"held\": true}, 67, {\"held\": true}, 67, {\"held\": true}, 64, {\"held\": true}, 71, {\"held\": true}]",
+        "leaning_notes": "[67, {\"held\": true}, 69, {\"held\": true}, 69, {\"held\": true}, 67, {\"held\": true}, 67, {\"held\": true}, 67, {\"held\": true}, 64, {\"held\": true}, 71, {\"held\": true}]",
+        "sits_out": 0.35,
+        "lateness": 0.26
+      }
+    },
+    {
+      "id": "inner_violins",
+      "type": "bowed_strings",
+      "name": "Inner violins",
+      "config": {"voice_count": 2, "vibrato": 1.9, "attack": 4.6}
+    },
+    {
+      "id": "high_violins_notes",
+      "type": "string_line",
+      "name": "High violins part",
+      "config": {
+        "settled_notes": "[83, {\"held\": true}, 81, {\"held\": true}, 78, {\"held\": true}, 76, {\"held\": true}, 83, {\"held\": true}, 81, {\"held\": true}, 76, {\"held\": true}, 78, {\"held\": true}]",
+        "leaning_notes": "[83, {\"held\": true}, 81, {\"held\": true}, 78, {\"held\": true}, 81, {\"held\": true}, 83, {\"held\": true}, 81, {\"held\": true}, 81, {\"held\": true}, 78, {\"held\": true}]",
+        "sits_out": 0.5,
+        "lateness": 0.34
+      }
+    },
+    {
+      "id": "high_violins",
+      "type": "bowed_strings",
+      "name": "High violins",
+      "config": {"voice_count": 2, "vibrato": 3.4, "attack": 5.3, "brightness": 1500.0}
+    },
+    {
+      "id": "leaning_violin_notes",
+      "type": "string_line",
+      "name": "Leaning violin part",
+      "config": {
+        "settled_notes": "[78, 76, 76, 74, 71, 69, 74, 76, 81, 79, 76, 74, 71, 69, 76, 74]",
+        "leaning_notes": "[78, 76, 76, 78, 67, 66, 77, 76, 78, 76, 71, 69, 79, 78, 76, 78]",
+        "sits_out": 0.25,
+        "lateness": 0.25,
+        "entry_rate": "x1"
+      }
+    },
+    {
+      "id": "leaning_violin",
+      "type": "bowed_strings",
+      "name": "Leaning violin",
+      "config": {"voice_count": 2, "vibrato": 2.2, "attack": 2.0, "release": 2.4, "brightness": 1500.0}
+    },
+    {
+      "id": "vibrato_1",
+      "type": "lfo",
+      "name": "Vibrato 1",
+      "config": {"rate": 4.7, "waveform": "sine", "phase": 0.0}
+    },
+    {
+      "id": "vibrato_2",
+      "type": "lfo",
+      "name": "Vibrato 2",
+      "config": {"rate": 5.3, "waveform": "sine", "phase": 0.35}
+    },
+    {
+      "id": "vibrato_3",
+      "type": "lfo",
+      "name": "Vibrato 3",
+      "config": {"rate": 5.9, "waveform": "sine", "phase": 0.7}
+    },
+    {
+      "id": "section",
+      "type": "mixer",
+      "name": "Upper strings",
+      "config": {
+        "channel_count": 7,
+        "levels": [0.42, 0.4, 0.36, 0.34, 0.28, 0.17, 0.367],
+        "pans": [0.45, 0.2, -0.3, -0.6, -0.05, -0.45, 0.35],
+        "master": 1.0
+      }
+    },
+    {
+      "id": "ensemble",
+      "type": "chorus",
+      "name": "Ensemble",
+      "config": {"rate": 0.35, "depth": 0.6, "dry": 0.6, "wet": 0.5}
+    },
+    {
+      "id": "strings",
+      "type": "mixer",
+      "name": "Strings",
+      "config": {"channel_count": 3, "levels": [1.0, 1.0, 0.42], "pans": [-1.0, 1.0, 0.1], "master": 0.62}
+    },
+    {
+      "id": "strings_room_left",
+      "type": "vca",
+      "name": "Strings into the room, left",
+      "config": {"level": 0.45}
+    },
+    {
+      "id": "strings_room_right",
+      "type": "vca",
+      "name": "Strings into the room, right",
+      "config": {"level": 0.45}
+    },
+    {
+      "id": "room",
+      "type": "reverb",
+      "name": "Room",
+      "config": {"room_size": 0.85, "decay": 0.8, "damping": 0.6, "wet": 0.5, "dry": 0.8}
+    },
+    {
+      "id": "mix",
+      "type": "mixer",
+      "name": "Mix",
+      "config": {
+        "channel_count": 6,
+        "levels": [0.28, 0.28, 0.03, 0.03, 0.24, 0.24],
+        "pans": [-1.0, 1.0, -1.0, 1.0, -1.0, 1.0],
+        "master": 1.0
+      }
+    },
+    {
+      "id": "safety",
+      "type": "limiter",
+      "name": "Safety limiter",
+      "config": {"ceiling": -3.0}
+    },
+    {
+      "id": "hiss_left",
+      "type": "noise",
+      "name": "Hiss, left",
+      "config": {"level": 0.42}
+    },
+    {
+      "id": "hiss_tone_left",
+      "type": "filter",
+      "name": "Hiss tone, left",
+      "config": {"filter_type": "bandpass", "cutoff": 4200.0, "resonance": 0.0}
+    },
+    {
+      "id": "hiss_right",
+      "type": "noise",
+      "name": "Hiss, right",
+      "config": {"level": 0.42}
+    },
+    {
+      "id": "hiss_tone_right",
+      "type": "filter",
+      "name": "Hiss tone, right",
+      "config": {"filter_type": "bandpass", "cutoff": 5000.0, "resonance": 0.0}
+    },
+    {
+      "id": "bell_air",
+      "type": "reverb",
+      "name": "Air around the bells",
+      "config": {"room_size": 0.92, "decay": 0.88, "damping": 0.35, "wet": 0.6, "dry": 0.6}
+    },
+    {
+      "id": "out",
+      "type": "dac",
+      "name": "Output"
+    }
+  ],
+  "connections": [
+    {"from": "pace", "from_port": "beat_d2", "to": "gusts", "to_port": "clock"},
+    {"from": "gusts", "from_port": "value_1", "to": "gust_level", "to_port": "value"},
+    {"from": "patter_left", "from_port": "audio", "to": "rain", "to_port": "audio.0"},
+    {"from": "patter_right", "from_port": "audio", "to": "rain", "to_port": "audio.1"},
+    {"from": "window_drops", "from_port": "audio", "to": "rain", "to_port": "audio.2"},
+    {"from": "gust_level", "from_port": "value", "to": "rain", "to_port": "level.0"},
+    {"from": "gust_level", "from_port": "value", "to": "rain", "to_port": "level.1"},
+    {"from": "rain", "from_port": "audio_left", "to": "rain_far_left", "to_port": "audio"},
+    {"from": "rain", "from_port": "audio_right", "to": "rain_far_right", "to_port": "audio"},
+    {"from": "rain_far_left", "from_port": "audio", "to": "mix", "to_port": "audio.2"},
+    {"from": "rain_far_right", "from_port": "audio", "to": "mix", "to_port": "audio.3"},
+    {"from": "pace", "from_port": "beat", "to": "drops", "to_port": "clock"},
+    {"from": "pace", "from_port": "beat_d4", "to": "basses_notes", "to_port": "clock"},
+    {"from": "basses_notes", "from_port": "frequency", "to": "basses", "to_port": "frequency"},
+    {"from": "basses_notes", "from_port": "gate", "to": "basses", "to_port": "gate"},
+    {"from": "vibrato_1", "from_port": "bipolar", "to": "basses", "to_port": "vibrato_1"},
+    {"from": "vibrato_2", "from_port": "bipolar", "to": "basses", "to_port": "vibrato_2"},
+    {"from": "basses", "from_port": "audio", "to": "strings", "to_port": "audio.2"},
+    {"from": "pace", "from_port": "beat_d4", "to": "cellos_notes", "to_port": "clock"},
+    {"from": "cellos_notes", "from_port": "frequency", "to": "cellos", "to_port": "frequency"},
+    {"from": "cellos_notes", "from_port": "gate", "to": "cellos", "to_port": "gate"},
+    {"from": "vibrato_2", "from_port": "bipolar", "to": "cellos", "to_port": "vibrato_1"},
+    {"from": "vibrato_3", "from_port": "bipolar", "to": "cellos", "to_port": "vibrato_2"},
+    {"from": "cellos", "from_port": "audio", "to": "section", "to_port": "audio.0"},
+    {"from": "pace", "from_port": "beat_d4", "to": "violas_notes", "to_port": "clock"},
+    {"from": "violas_notes", "from_port": "frequency", "to": "violas", "to_port": "frequency"},
+    {"from": "violas_notes", "from_port": "gate", "to": "violas", "to_port": "gate"},
+    {"from": "vibrato_3", "from_port": "bipolar", "to": "violas", "to_port": "vibrato_1"},
+    {"from": "vibrato_1", "from_port": "bipolar", "to": "violas", "to_port": "vibrato_2"},
+    {"from": "violas", "from_port": "audio", "to": "section", "to_port": "audio.1"},
+    {"from": "pace", "from_port": "beat_d4", "to": "second_violins_notes", "to_port": "clock"},
+    {
+      "from": "second_violins_notes",
+      "from_port": "frequency",
+      "to": "second_violins",
+      "to_port": "frequency"
+    },
+    {"from": "second_violins_notes", "from_port": "gate", "to": "second_violins", "to_port": "gate"},
+    {"from": "vibrato_1", "from_port": "bipolar", "to": "second_violins", "to_port": "vibrato_1"},
+    {"from": "vibrato_3", "from_port": "bipolar", "to": "second_violins", "to_port": "vibrato_2"},
+    {"from": "second_violins", "from_port": "audio", "to": "section", "to_port": "audio.2"},
+    {"from": "pace", "from_port": "beat_d4", "to": "first_violins_notes", "to_port": "clock"},
+    {
+      "from": "first_violins_notes",
+      "from_port": "frequency",
+      "to": "first_violins",
+      "to_port": "frequency"
+    },
+    {"from": "first_violins_notes", "from_port": "gate", "to": "first_violins", "to_port": "gate"},
+    {"from": "vibrato_2", "from_port": "bipolar", "to": "first_violins", "to_port": "vibrato_1"},
+    {"from": "vibrato_1", "from_port": "bipolar", "to": "first_violins", "to_port": "vibrato_2"},
+    {"from": "first_violins", "from_port": "audio", "to": "section", "to_port": "audio.3"},
+    {"from": "section", "from_port": "audio_left", "to": "ensemble", "to_port": "audio_left"},
+    {"from": "section", "from_port": "audio_right", "to": "ensemble", "to_port": "audio_right"},
+    {"from": "ensemble", "from_port": "audio_left", "to": "strings", "to_port": "audio.0"},
+    {"from": "ensemble", "from_port": "audio_right", "to": "strings", "to_port": "audio.1"},
+    {"from": "strings", "from_port": "audio_left", "to": "mix", "to_port": "audio.4"},
+    {"from": "strings", "from_port": "audio_right", "to": "mix", "to_port": "audio.5"},
+    {"from": "strings", "from_port": "audio_left", "to": "strings_room_left", "to_port": "audio"},
+    {"from": "strings", "from_port": "audio_right", "to": "strings_room_right", "to_port": "audio"},
+    {"from": "strings_room_left", "from_port": "audio", "to": "room", "to_port": "audio_left"},
+    {"from": "strings_room_right", "from_port": "audio", "to": "room", "to_port": "audio_right"},
+    {"from": "room", "from_port": "audio_left", "to": "mix", "to_port": "audio.0"},
+    {"from": "room", "from_port": "audio_right", "to": "mix", "to_port": "audio.1"},
+    {"from": "mix", "from_port": "audio_left", "to": "safety", "to_port": "audio_left"},
+    {"from": "mix", "from_port": "audio_right", "to": "safety", "to_port": "audio_right"},
+    {"from": "safety", "from_port": "audio_left", "to": "out", "to_port": "audio_left"},
+    {"from": "safety", "from_port": "audio_right", "to": "out", "to_port": "audio_right"},
+    {"from": "bell", "from_port": "audio", "to": "bell_air", "to_port": "audio_left"},
+    {"from": "bell", "from_port": "audio", "to": "bell_air", "to_port": "audio_right"},
+    {"from": "bell_air", "from_port": "audio_left", "to": "mix", "to_port": "audio.0"},
+    {"from": "bell_air", "from_port": "audio_right", "to": "mix", "to_port": "audio.1"},
+    {"from": "hiss_left", "from_port": "white", "to": "hiss_tone_left", "to_port": "audio"},
+    {"from": "hiss_tone_left", "from_port": "audio", "to": "rain", "to_port": "audio.3"},
+    {"from": "gust_level", "from_port": "value", "to": "rain", "to_port": "level.3"},
+    {"from": "hiss_right", "from_port": "white", "to": "hiss_tone_right", "to_port": "audio"},
+    {"from": "hiss_tone_right", "from_port": "audio", "to": "rain", "to_port": "audio.4"},
+    {"from": "gust_level", "from_port": "value", "to": "rain", "to_port": "level.4"},
+    {"from": "pace", "from_port": "beat_d4", "to": "inner_violins_notes", "to_port": "clock"},
+    {
+      "from": "inner_violins_notes",
+      "from_port": "frequency",
+      "to": "inner_violins",
+      "to_port": "frequency"
+    },
+    {"from": "inner_violins_notes", "from_port": "gate", "to": "inner_violins", "to_port": "gate"},
+    {"from": "vibrato_3", "from_port": "bipolar", "to": "inner_violins", "to_port": "vibrato_1"},
+    {"from": "vibrato_2", "from_port": "bipolar", "to": "inner_violins", "to_port": "vibrato_2"},
+    {"from": "inner_violins", "from_port": "audio", "to": "section", "to_port": "audio.4"},
+    {"from": "pace", "from_port": "beat_d4", "to": "high_violins_notes", "to_port": "clock"},
+    {
+      "from": "high_violins_notes",
+      "from_port": "frequency",
+      "to": "high_violins",
+      "to_port": "frequency"
+    },
+    {"from": "high_violins_notes", "from_port": "gate", "to": "high_violins", "to_port": "gate"},
+    {"from": "vibrato_1", "from_port": "bipolar", "to": "high_violins", "to_port": "vibrato_1"},
+    {"from": "vibrato_3", "from_port": "bipolar", "to": "high_violins", "to_port": "vibrato_2"},
+    {"from": "high_violins", "from_port": "audio", "to": "section", "to_port": "audio.5"},
+    {"from": "pace", "from_port": "beat_d4", "to": "leaning_violin_notes", "to_port": "clock"},
+    {
+      "from": "leaning_violin_notes",
+      "from_port": "frequency",
+      "to": "leaning_violin",
+      "to_port": "frequency"
+    },
+    {"from": "leaning_violin_notes", "from_port": "gate", "to": "leaning_violin", "to_port": "gate"},
+    {"from": "vibrato_2", "from_port": "bipolar", "to": "leaning_violin", "to_port": "vibrato_1"},
+    {"from": "vibrato_1", "from_port": "bipolar", "to": "leaning_violin", "to_port": "vibrato_2"},
+    {"from": "leaning_violin", "from_port": "audio", "to": "section", "to_port": "audio.6"},
+    {"from": "harmony", "from_port": "value_3", "to": "basses_notes", "to_port": "choice"},
+    {"from": "harmony", "from_port": "value_3", "to": "cellos_notes", "to_port": "choice"},
+    {"from": "harmony", "from_port": "value_3", "to": "violas_notes", "to_port": "choice"},
+    {"from": "harmony", "from_port": "value_3", "to": "second_violins_notes", "to_port": "choice"},
+    {"from": "harmony", "from_port": "value_3", "to": "first_violins_notes", "to_port": "choice"},
+    {"from": "harmony", "from_port": "value_3", "to": "inner_violins_notes", "to_port": "choice"},
+    {"from": "harmony", "from_port": "value_3", "to": "high_violins_notes", "to_port": "choice"},
+    {"from": "harmony", "from_port": "value_3", "to": "leaning_violin_notes", "to_port": "choice"},
+    {"from": "pace", "from_port": "beat_d4", "to": "harmony", "to_port": "clock"},
+    {"from": "drops", "from_port": "gate_1", "to": "bell", "to_port": "gate"},
+    {"from": "drops", "from_port": "value_1", "to": "bell_notes", "to_port": "pick"},
+    {"from": "bell_notes", "from_port": "frequency", "to": "bell", "to_port": "frequency"},
+    {
+      "from": "first_violins_notes",
+      "from_port": "frequency",
+      "to": "bell_notes",
+      "to_port": "first_violins"
+    },
+    {"from": "violas_notes", "from_port": "frequency", "to": "bell_notes", "to_port": "violas"},
+    {"from": "cellos_notes", "from_port": "frequency", "to": "bell_notes", "to_port": "cellos"}
+  ]
+}

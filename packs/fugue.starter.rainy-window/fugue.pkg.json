@@ -1,0 +1,23 @@
+{
+  "id": "fugue.starter.rainy-window",
+  "version": "2026.12.0",
+  "kind": "invention",
+  "license": "CC0-1.0",
+  "authors": [
+    {
+      "name": "fyūg"
+    }
+  ],
+  "description": "Distant rain on the glass, slow swelling strings and a few soft bells. Calm music for reading or winding down.",
+  "targets": [
+    "external-agent",
+    "in-graph-agent"
+  ],
+  "deps": [
+    "fugue.instruments.vibraphone@=2026.12.1",
+    "fugue.effects.chorus@=2026.12.0"
+  ],
+  "entry": {
+    "invention": "invention.json"
+  }
+}
