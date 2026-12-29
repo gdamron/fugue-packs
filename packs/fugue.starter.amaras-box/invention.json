@@ -336,5 +336,11 @@
     {"from": "mix", "from_port": "audio_right", "to": "reverb", "to_port": "audio_right"},
     {"from": "reverb", "from_port": "audio_left", "to": "out", "to_port": "audio_left"},
     {"from": "reverb", "from_port": "audio_right", "to": "out", "to_port": "audio_right"}
+  ],
+  "shown_controls": [
+    {"module": "arpeggio_filter", "control": "cutoff", "label": "Brightness", "range": {"min": 1800, "max": 5000}},
+    {"module": "bass_dice", "control": "bias", "label": "Bass"},
+    {"module": "pattern_pick", "control": "spread", "label": "Variety"},
+    {"module": "reverb", "control": "wet", "label": "Space", "range": {"min": 0, "max": 0.5}}
   ]
 }
