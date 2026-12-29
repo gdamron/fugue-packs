@@ -43,7 +43,7 @@ fn repeats(hz: f64, amp: f64, tone: f64, count: usize) -> Vec<f32> {
     osc["config"]["frequency"] = json!(hz);
     let mut fx = engine(&doc);
     render(&mut fx, TIME / 2);
-    (fx.set_control("burst", "level", ControlValue::Number(0.0))).expect("the burst silences");
+    (fx.perform_control("burst", "level", ControlValue::Number(0.0))).expect("the burst silences");
     let (left, _) = render(&mut fx, count * TIME);
     let levels: Vec<f32> = left.as_chunks::<TIME>().0.iter().map(|c| rms(c)).collect();
     assert!(levels[0] > amp as f32 / 100.0, "{hz} Hz: the burst echoes");
@@ -106,7 +106,7 @@ fn heard(config: f64, live: Option<f64>) -> Vec<f32> {
     let mut fx = engine(&burst_doc(&Rig::new(), config, QUIET));
     let (mut left, _) = render(&mut fx, TIME * 3 / 2);
     if let Some(value) = live {
-        (fx.set_control("fx", "feedback", ControlValue::Number(value as f32)))
+        (fx.perform_control("fx", "feedback", ControlValue::Number(value as f32)))
             .expect("a write is accepted");
     }
     left.extend(render(&mut fx, 6 * SR as usize).0);

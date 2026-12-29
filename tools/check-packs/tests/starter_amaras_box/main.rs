@@ -8,6 +8,7 @@ use fugue::{NotePreview, RenderEngine};
 use serde_json::{json, Value};
 
 mod arpeggio;
+mod controls;
 mod fades;
 mod levels;
 mod pads;
@@ -71,6 +72,8 @@ fn solo(doc: &mut Value, channels: &[usize]) {
 fn without_reverb(doc: &mut Value) {
     let modules = doc["modules"].as_array_mut().expect("modules");
     modules.retain(|m| m["id"] != "reverb");
+    let shown = doc["shown_controls"].as_array_mut().expect("controls");
+    shown.retain(|entry| entry["module"] != "reverb");
     let connections = doc["connections"].as_array_mut().expect("connections");
     connections.retain(|c| c["to"] != "reverb");
     for connection in connections.iter_mut() {

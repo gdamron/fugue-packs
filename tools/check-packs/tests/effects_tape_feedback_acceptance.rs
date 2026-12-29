@@ -188,7 +188,7 @@ fn burst_render(freq: f64, amp: f64, tone: f64, feedback: f64, frames: usize) ->
     wires.push(conn("burst", "audio", "fx", "audio_right"));
     let mut fx = engine(&doc);
     let mut left = render(&mut fx, 2 * BURST_LEN).0;
-    (fx.set_control("burst", "level", ControlValue::Number(0.0))).expect("silences the burst");
+    (fx.perform_control("burst", "level", ControlValue::Number(0.0))).expect("silences the burst");
     left.extend(render(&mut fx, frames - 2 * BURST_LEN).0);
     assert!(left.iter().all(|v| v.is_finite()), "the output is finite");
     left

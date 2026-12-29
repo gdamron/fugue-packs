@@ -153,7 +153,7 @@ fn read(engine: &RenderEngine, key: &str) -> f32 {
 }
 
 fn write(engine: &mut RenderEngine, key: &str, value: f32) {
-    (engine.set_control("fx", key, ControlValue::Number(value))).expect("accepted");
+    (engine.perform_control("fx", key, ControlValue::Number(value))).expect("accepted");
 }
 
 /// Renders `frames` stereo frames, interleaved.

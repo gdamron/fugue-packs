@@ -192,7 +192,7 @@ pub fn render_doc(doc: &Value, frames: usize) -> (Vec<f32>, Vec<f32>) {
 }
 
 pub fn set_on(engine: &RenderEngine, id: &str, key: &str, value: impl Into<ControlValue>) {
-    (engine.set_control(id, key, value.into()))
+    (engine.perform_control(id, key, value.into()))
         .unwrap_or_else(|err| panic!("{id}.{key} accepts the value: {err}"));
 }
 

@@ -59,7 +59,7 @@ fn every_live_control_moves_both_sides() {
         ("high_cut_bypass".into(), true.into()),
     ];
     for (key, value) in moves {
-        (fx.set_control("fx", &key, value)).unwrap_or_else(|e| panic!("fx.{key}: {e}"));
+        (fx.perform_control("fx", &key, value)).unwrap_or_else(|e| panic!("fx.{key}: {e}"));
         check(&mut fx, &format!("after {key}"));
     }
 }
