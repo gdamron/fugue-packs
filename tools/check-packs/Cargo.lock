@@ -726,8 +726,8 @@ dependencies = [
 
 [[package]]
 name = "fugue"
-version = "2026.12.0"
-source = "git+https://github.com/gdamron/fugue.git?rev=5303693d04603c0b223337017df40a5b2345416a#5303693d04603c0b223337017df40a5b2345416a"
+version = "2026.12.1"
+source = "git+https://github.com/gdamron/fugue.git?rev=9b73945318ffa7d4f3ad7be68f3f73ecad0413fa#9b73945318ffa7d4f3ad7be68f3f73ecad0413fa"
 dependencies = [
  "boa_engine",
  "claxon",
@@ -739,10 +739,12 @@ dependencies = [
  "hound",
  "indexmap",
  "js-sys",
+ "libc",
  "rand",
  "semver 1.0.28",
  "serde",
  "serde_json",
+ "serde_path_to_error",
  "sha2",
  "ureq",
  "url",
@@ -1779,6 +1781,17 @@ dependencies = [
  "serde",
  "serde_core",
  "zmij",
+]
+
+[[package]]
+name = "serde_path_to_error"
+version = "0.1.20"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "10a9ff822e371bb5403e391ecd83e182e0e77ba7f6fe0160b795797109d1b457"
+dependencies = [
+ "itoa",
+ "serde",
+ "serde_core",
 ]
 
 [[package]]

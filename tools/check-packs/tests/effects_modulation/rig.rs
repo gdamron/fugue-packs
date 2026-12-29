@@ -212,7 +212,7 @@ pub fn render_chunked(
 }
 
 pub fn set(engine: &RenderEngine, key: &str, value: impl Into<ControlValue>) {
-    (engine.set_control("fx", key, value.into()))
+    (engine.perform_control("fx", key, value.into()))
         .unwrap_or_else(|err| panic!("fx.{key} accepts the value: {err}"));
 }
 

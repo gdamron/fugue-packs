@@ -5,7 +5,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
-fugue = { git = "https://github.com/gdamron/fugue.git", rev = "5303693d04603c0b223337017df40a5b2345416a" }
+fugue = { git = "https://github.com/gdamron/fugue.git", rev = "9b73945318ffa7d4f3ad7be68f3f73ecad0413fa" }
 semver = "1"
 serde_json = "1"
 

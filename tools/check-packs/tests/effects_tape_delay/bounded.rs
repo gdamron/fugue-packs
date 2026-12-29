@@ -66,7 +66,7 @@ fn after_burst(feedback: f64) -> (Vec<f32>, Vec<f32>) {
     let mut fx = engine(&noise_both().effect(TAPE, config, 0.5));
     render(&mut fx, SR as usize / 5);
     for id in ["nl", "nr"] {
-        (fx.set_control(id, "level", ControlValue::Number(0.0)))
+        (fx.perform_control(id, "level", ControlValue::Number(0.0)))
             .unwrap_or_else(|err| panic!("{id} silences: {err}"));
     }
     let (left, right) = render(&mut fx, 6 * SR as usize);

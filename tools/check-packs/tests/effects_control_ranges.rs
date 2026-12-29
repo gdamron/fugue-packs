@@ -231,7 +231,7 @@ fn writes_outside_the_range_read_back_at_its_ends() {
         ];
         for (written, held) in writes {
             engine
-                .set_control("fx", key, ControlValue::Number(written))
+                .perform_control("fx", key, ControlValue::Number(written))
                 .expect("accepted");
             let mut out = vec![0.0f32; 512];
             engine.render_interleaved(&mut out).expect("renders");
