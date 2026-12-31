@@ -2,6 +2,7 @@
   "version": "1.0.0",
   "title": "Amara's Box",
   "description": "A slow music box: a rippling arpeggio that picks a new pattern at random, a deep bass note now and then, and soft chords that swell and fade.",
+  "picture": {"scene": "music-box"},
   "main_clock": "clock",
   "developments": [
     {
