@@ -41,6 +41,7 @@
     {"id": "fugue.policy.harmony", "version": "2026.11.0", "source": "packs:fugue.policy.harmony@2026.11.0"},
     {"id": "fugue.policy.harmony", "version": "2026.12.0", "source": "packs:fugue.policy.harmony@2026.12.0"},
     {"id": "fugue.policy.harmony", "version": "2026.12.1", "source": "packs:fugue.policy.harmony@2026.12.1"},
+    {"id": "fugue.policy.harmony", "version": "2026.12.2", "source": "packs:fugue.policy.harmony@2026.12.2"},
     {"id": "fugue.policy.listening", "version": "2026.11.0", "source": "packs:fugue.policy.listening@2026.11.0"},
     {"id": "fugue.policy.listening", "version": "2026.12.0", "source": "packs:fugue.policy.listening@2026.12.0"},
     {"id": "fugue.policy.listening", "version": "2026.12.1", "source": "packs:fugue.policy.listening@2026.12.1"},

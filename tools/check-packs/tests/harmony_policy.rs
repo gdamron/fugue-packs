@@ -8,8 +8,8 @@
 //! - the chord shapes it places along `macro_oscillator.harmonics` sound the
 //!   notes it says they do;
 //! - what it says does not exist (a chord or voicing module, a chord on one
-//!   sequencer step, a chord from `divisi`) is still true of the pinned core,
-//!   so a module that fills the gap fails here;
+//!   sequencer step, a chord from `divisi` that no `note_player` plays) is
+//!   still true of the pinned core, so a module that fills the gap fails here;
 //! - it names the policies that own the rules it leans on instead of
 //!   restating them.
 
@@ -267,7 +267,8 @@ fn the_gaps_the_policy_names_still_hold() {
             "a step may hold a chord: {step}"
         );
     }
-    // divisi takes one line, so it cannot stack a chord.
+    // divisi takes one line. It stacks a chord only as `note_off` leaves
+    // several of its notes held, which `note_player` alone says.
     let query = DescribeModuleQuery {
         module_type: Some("divisi".into()),
         ..Default::default()
@@ -275,7 +276,17 @@ fn the_gaps_the_policy_names_still_hold() {
     let info = ModuleDescription::from_registry(&registry, SR, RegistryScope::Builtins, &query)
         .expect("describes")
         .info;
-    assert_eq!(info.inputs, ["frequency", "gate", "velocity"]);
+    assert_eq!(info.inputs, ["frequency", "gate", "velocity", "note_off"]);
+    let says_note_off = |module_type: &&str| {
+        let query = DescribeModuleQuery {
+            module_type: Some((*module_type).into()),
+            ..Default::default()
+        };
+        ModuleDescription::from_registry(&registry, SR, RegistryScope::Builtins, &query)
+            .is_ok_and(|d| d.info.outputs.iter().any(|output| output == "note_off"))
+    };
+    let players: Vec<_> = registry.types().filter(says_note_off).collect();
+    assert_eq!(players, ["note_player"]);
     let text = policy_text(POLICY)
         .split_whitespace()
         .collect::<Vec<_>>()
