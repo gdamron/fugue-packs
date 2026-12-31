@@ -88,7 +88,8 @@ fn the_piano_keeps_its_interface_and_lists_its_gestures() {
         names.dedup();
         names
     };
-    assert_eq!(names("inputs"), ["frequency", "gate", "velocity", "pedal"]);
+    let inputs = ["frequency", "gate", "velocity", "pedal", "note_off"];
+    assert_eq!(names("inputs"), inputs);
     assert_eq!(names("outputs"), ["audio"]);
 
     let engine = engine(&piece(&[], 10, json!({}), false));

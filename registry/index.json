@@ -21,9 +21,11 @@
     {"id": "fugue.effects.tape-delay", "version": "2026.12.1", "source": "packs:fugue.effects.tape-delay@2026.12.1"},
     {"id": "fugue.instruments.marimba", "version": "2026.12.1", "source": "packs:fugue.instruments.marimba@2026.12.1"},
     {"id": "fugue.instruments.modeled-piano", "version": "2026.12.0", "source": "packs:fugue.instruments.modeled-piano@2026.12.0"},
+    {"id": "fugue.instruments.modeled-piano", "version": "2026.12.1", "source": "packs:fugue.instruments.modeled-piano@2026.12.1"},
     {"id": "fugue.instruments.pad", "version": "2026.12.1", "source": "packs:fugue.instruments.pad@2026.12.1"},
     {"id": "fugue.instruments.piano", "version": "2026.12.3", "source": "packs:fugue.instruments.piano@2026.12.3"},
     {"id": "fugue.instruments.piano", "version": "2026.12.4", "source": "packs:fugue.instruments.piano@2026.12.4"},
+    {"id": "fugue.instruments.piano", "version": "2026.12.5", "source": "packs:fugue.instruments.piano@2026.12.5"},
     {"id": "fugue.instruments.pluck", "version": "2026.12.1", "source": "packs:fugue.instruments.pluck@2026.12.1"},
     {"id": "fugue.instruments.vibraphone", "version": "2026.12.1", "source": "packs:fugue.instruments.vibraphone@2026.12.1"},
     {"id": "fugue.invention.author", "version": "2026.12.0", "source": "packs:fugue.invention.author@2026.12.0"},
@@ -73,7 +75,9 @@
     {"id": "fugue.starter.bwv772", "version": "2026.12.4", "source": "packs:fugue.starter.bwv772@2026.12.4"},
     {"id": "fugue.starter.bwv772", "version": "2026.12.5", "source": "packs:fugue.starter.bwv772@2026.12.5"},
     {"id": "fugue.starter.bwv772", "version": "2026.12.6", "source": "packs:fugue.starter.bwv772@2026.12.6"},
+    {"id": "fugue.starter.bwv772", "version": "2026.12.7", "source": "packs:fugue.starter.bwv772@2026.12.7"},
     {"id": "fugue.starter.piano-to-play", "version": "2026.12.0", "source": "packs:fugue.starter.piano-to-play@2026.12.0"},
+    {"id": "fugue.starter.piano-to-play", "version": "2026.12.1", "source": "packs:fugue.starter.piano-to-play@2026.12.1"},
     {"id": "fugue.starter.rainy-window", "version": "2026.12.0", "source": "packs:fugue.starter.rainy-window@2026.12.0"},
     {"id": "fugue.starter.rainy-window", "version": "2026.12.1", "source": "packs:fugue.starter.rainy-window@2026.12.1"}
   ]

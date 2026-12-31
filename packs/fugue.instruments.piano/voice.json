@@ -210,6 +210,11 @@
       "name": "pedal",
       "to": "strings",
       "to_port": "pedal"
+    },
+    {
+      "name": "note_off",
+      "to": "strings",
+      "to_port": "note_off"
     }
   ],
   "outputs": [

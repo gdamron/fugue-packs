@@ -161,6 +161,40 @@ fn a_key_sounds_at_once_and_fades_once_it_is_let_go() {
     assert!(peak(&held[at(5.0)..]) < 0.001, "three seconds after");
 }
 
+/// A chord sounds until its keys come up, and one of them alone ends one
+/// note: what is left is what the others play without it.
+#[test]
+fn each_key_of_a_chord_ends_its_own_note() {
+    let chord = |keys: &[(u8, f64)]| {
+        let hands = Hands(Vec::new()).set(0.1, "keys", "velocity", 0.1);
+        let hands = keys
+            .iter()
+            .fold(hands, |hands, &(key, held)| hands.press(0.5, held, key));
+        played(&mut piece(), hands, 5.0)
+    };
+    let without = |out: &[f32], less: &[f32], part: std::ops::Range<usize>| {
+        let pairs = out[part.clone()].iter().zip(&less[part]);
+        pairs.fold(0.0, |most: f32, (a, b)| most.max((a - b).abs()))
+    };
+    let [all, one_let_go, two] = [
+        chord(&[(60, 2.5), (64, 2.5), (67, 2.5)]),
+        chord(&[(60, 2.5), (64, 1.0), (67, 2.5)]),
+        chord(&[(60, 2.5), (67, 2.5)]),
+    ];
+    let (held, over) = (at(0.6)..at(1.4), at(2.7)..at(2.9));
+    assert_eq!(peak(&all[held.clone()]), peak(&one_let_go[held.clone()]));
+    let (third, left) = (
+        without(&all, &two, held),
+        without(&one_let_go, &two, over.clone()),
+    );
+    assert!(third > 0.01, "the third sounds: {third}");
+    assert!(
+        left < 0.05 * third,
+        "and is gone once let go: {left} of {third}"
+    );
+    assert!(peak(&one_let_go[over]) > 0.01, "the others are held on");
+}
+
 /// An agent reads what was played, in beats, to build on it.
 #[test]
 fn what_was_played_reads_back_in_beats() {
@@ -232,5 +266,39 @@ fn hard_fast_playing_stays_clean() {
         let peak = peak(&played(&mut piece(), hands, 6.0));
         assert!(peak < KNEE, "{keys:?}, {rate} a second: {peak}");
         assert!(peak > 0.3, "{keys:?}, {rate} a second: {peak}");
+    }
+}
+
+/// Ten fingers down at once, as hard and in as much room as the panel allows,
+/// low, spread and high, held and struck again.
+#[test]
+fn ten_hard_notes_stay_clean() {
+    let most = |at: usize| {
+        let most = &document()["shown_controls"][at]["range"]["max"];
+        most.as_f64().expect("a range") as f32
+    };
+    let spread = [36, 43, 48, 52, 55, 60, 64, 67, 72, 76];
+    let ways = [
+        spread,
+        spread.map(|key| key - 12),
+        spread.map(|key| key + 12),
+    ];
+    for keys in ways {
+        let hands = Hands(Vec::new());
+        let mut hands =
+            hands
+                .set(0.1, "piece", "touch", most(1))
+                .set(0.1, "piece", "space", most(2));
+        for again in 0..4 {
+            for key in keys {
+                hands = hands.press(0.5 + 0.7 * f64::from(again), 0.6, key);
+            }
+        }
+        let mut engine = piece();
+        let peak = peak(&played(&mut engine, hands, 5.0));
+        assert!(peak < KNEE, "{keys:?}: {peak}");
+        assert!(peak > 0.5, "{keys:?}: {peak}");
+        let notes = engine.take_notes().notes;
+        assert_eq!(notes.iter().filter(|note| note.end.is_some()).count(), 40);
     }
 }
