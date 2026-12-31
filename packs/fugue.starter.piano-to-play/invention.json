@@ -33,7 +33,23 @@
   ],
   "shown_controls": [
     {"module": "keys", "control": "note_on"},
-    {"module": "keys", "control": "velocity", "label": "Touch", "range": {"min": 0.2, "max": 0.87}},
-    {"module": "room", "control": "wet", "label": "Space", "range": {"min": 0, "max": 0.35}}
+    {
+      "control": "touch",
+      "label": "Touch",
+      "value": 0.8,
+      "range": {"min": 0.2, "max": 0.87},
+      "moves": [
+        {"module": "keys", "control": "velocity", "target_range": {"min": 0.2, "max": 0.87}}
+      ]
+    },
+    {
+      "control": "space",
+      "label": "Space",
+      "value": 0.16,
+      "range": {"min": 0, "max": 0.35},
+      "moves": [
+        {"module": "room", "control": "wet", "target_range": {"min": 0, "max": 0.35}}
+      ]
+    }
   ]
 }

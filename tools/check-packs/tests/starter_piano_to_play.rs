@@ -102,6 +102,8 @@ fn at(seconds: f64) -> usize {
     (seconds * f64::from(RATE)) as usize * 2
 }
 
+/// The keys fill a box, and the two knobs share another: they are the
+/// piece's own, so neither sits under the module it moves.
 #[test]
 fn it_shows_its_keys_first_then_touch_and_space() {
     let shown = document()["shown_controls"].clone();
@@ -112,10 +114,28 @@ fn it_shows_its_keys_first_then_touch_and_space() {
         names,
         [
             [Some("keys"), Some("note_on"), None],
-            [Some("keys"), Some("velocity"), Some("Touch")],
-            [Some("room"), Some("wet"), Some("Space")],
+            [None, Some("touch"), Some("Touch")],
+            [None, Some("space"), Some("Space")],
         ]
     );
+}
+
+/// Each knob starts where the piece starts, and says what it does by the
+/// setting's own numbers.
+#[test]
+fn its_knobs_stand_where_the_piece_starts() {
+    let document = document();
+    for knob in &document["shown_controls"].as_array().expect("shown")[1..] {
+        let [setting] = knob["moves"].as_array().expect("moves").as_slice() else {
+            panic!("one setting each: {knob}");
+        };
+        let module = (document["modules"].as_array().expect("modules").iter())
+            .find(|module| module["id"] == setting["module"])
+            .expect("the module it moves");
+        let control = setting["control"].as_str().expect("its control");
+        assert_eq!(module["config"][control], knob["value"], "{knob}");
+        assert_eq!(setting["target_range"], knob["range"], "{knob}");
+    }
 }
 
 /// A piece that plays by itself would get in the way of who is playing.
@@ -171,7 +191,7 @@ fn touch_goes_from_soft_to_loud() {
     let middle = 0.5 * (end("min") + end("max"));
     let loud = [end("min"), middle, end("max")].map(|touch| {
         let hands = Hands(Vec::new())
-            .set(0.1, "keys", "velocity", touch)
+            .set(0.1, "piece", "touch", touch)
             .press(0.5, 1.0, 60);
         peak(&played(&mut piece(), hands, 2.0))
     });
@@ -200,10 +220,10 @@ fn hard_fast_playing_stays_clean() {
         one(12.0, 60),
     ];
     for (rate, keys) in ways {
-        let mut hands = Hands(Vec::new()).set(0.1, "keys", "velocity", most(1)).set(
+        let mut hands = Hands(Vec::new()).set(0.1, "piece", "touch", most(1)).set(
             0.1,
-            "room",
-            "wet",
+            "piece",
+            "space",
             most(2),
         );
         for (press, key) in keys.iter().cycle().take(40).enumerate() {
