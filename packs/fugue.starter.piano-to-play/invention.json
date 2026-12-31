@@ -33,7 +33,7 @@
   ],
   "shown_controls": [
     {"module": "keys", "control": "note_on"},
-    {"module": "keys", "control": "velocity", "label": "Touch", "range": {"min": 0.2, "max": 0.9}},
+    {"module": "keys", "control": "velocity", "label": "Touch", "range": {"min": 0.2, "max": 0.87}},
     {"module": "room", "control": "wet", "label": "Space", "range": {"min": 0, "max": 0.35}}
   ]
 }

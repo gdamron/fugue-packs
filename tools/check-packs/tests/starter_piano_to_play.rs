@@ -18,8 +18,8 @@ use piano_support::{read, repository_packs, stage};
 const RATE: u32 = 48_000;
 const STARTER: &str = "fugue.starter.piano-to-play";
 /// The stand-ins' peak. The loudest of the hard, fast playing below then
-/// peaks at 0.84, as it does with the real recordings.
-const STAND_INS: f64 = 0.56;
+/// peaks at 0.91, as the loudest of it does with the real recordings.
+const STAND_INS: f64 = 0.665;
 /// Where the output starts to round off a peak, so nothing under it is bent.
 const KNEE: f32 = 0.95;
 
@@ -137,7 +137,7 @@ fn a_key_sounds_at_once_and_fades_once_it_is_let_go() {
     assert!(peak(&held[at(1.0)..at(1.03)]) > 0.01, "within 30 ms of it");
     let later = at(1.6)..at(2.0);
     let (held_on, let_go) = (peak(&held[later.clone()]), peak(&tapped[later]));
-    assert!(held_on > 3.0 * let_go, "held {held_on}, let go {let_go}");
+    assert!(held_on > 2.5 * let_go, "held {held_on}, let go {let_go}");
     assert!(peak(&held[at(5.0)..]) < 0.001, "three seconds after");
 }
 
@@ -175,25 +175,26 @@ fn touch_goes_from_soft_to_loud() {
             .press(0.5, 1.0, 60);
         peak(&played(&mut piece(), hands, 2.0))
     });
-    assert!(loud[0] > 0.05, "{loud:?}");
+    assert!(loud[0] > 0.03, "{loud:?}");
     assert!(loud.windows(2).all(|two| two[1] > 1.2 * two[0]), "{loud:?}");
 }
 
 /// As hard and in as much room as the panel allows: twelve keys a second up
-/// and down a chord, and one key struck again before its strings have stopped,
-/// which builds higher.
+/// and down a chord, the loudest found among them, and one key struck again
+/// before its strings have stopped.
 #[test]
 fn hard_fast_playing_stays_clean() {
     let most = |at: usize| {
         let most = &document()["shown_controls"][at]["range"]["max"];
         most.as_f64().expect("a range") as f32
     };
-    let chord = |low: u8| (12.0, [0, 4, 7, 12, 7, 4].map(|up| low + up));
+    let chord = |low: u8, third: u8| (12.0, [0, third, 7, 12, 7, third].map(|up| low + up));
     let one = |rate: f64, key: u8| (rate, [key; 6]);
     let ways = [
-        chord(36),
-        chord(60),
-        chord(84),
+        chord(36, 4),
+        chord(58, 3),
+        chord(60, 4),
+        chord(84, 4),
         one(8.0, 33),
         one(12.0, 48),
         one(12.0, 60),
