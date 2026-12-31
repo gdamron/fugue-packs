@@ -1,18 +1,18 @@
 {
   "version": "1.0.0",
   "title": "A Piano to Play",
-  "description": "A grand piano you play yourself, one note at a time, with the keys on screen or the letters on a computer keyboard. Play a melody, then build a piece around it.",
+  "description": "A grand piano you play yourself, melodies and chords, with the keys on screen or the letters on a computer keyboard. Play something, then build a piece around it.",
   "keywords": ["play you", "let me play", "play it myself", "play along", "jam", "improvise"],
   "main_clock": "clock",
   "developments": [
     {
       "name": "piano",
-      "ref": {"package": "fugue.instruments.piano", "version": "2026.12.4"}
+      "ref": {"package": "fugue.instruments.piano", "version": "2026.12.5"}
     }
   ],
   "modules": [
     {"id": "clock", "type": "clock", "name": "Clock", "config": {"bpm": 90}},
-    {"id": "keys", "type": "note_player", "name": "Keys", "config": {"velocity": 0.8}},
+    {"id": "keys", "type": "note_player", "name": "Keys", "config": {"velocity": 0.8, "voice_count": 10}},
     {"id": "piano", "type": "piano", "name": "Piano", "config": {"release": 0.3}},
     {
       "id": "room",
@@ -20,16 +20,25 @@
       "name": "Room",
       "config": {"room_size": 0.3, "decay": 0.2, "damping": 0.55, "wet": 0.16, "dry": 0.75}
     },
+    {
+      "id": "limit",
+      "type": "limiter",
+      "name": "Limiter",
+      "config": {"ceiling": -1.0, "release": 0.1, "lookahead": 0.002}
+    },
     {"id": "out", "type": "dac", "name": "Output"}
   ],
   "connections": [
     {"from": "keys", "from_port": "frequency", "to": "piano", "to_port": "frequency"},
     {"from": "keys", "from_port": "gate", "to": "piano", "to_port": "gate"},
     {"from": "keys", "from_port": "velocity", "to": "piano", "to_port": "velocity"},
+    {"from": "keys", "from_port": "note_off", "to": "piano", "to_port": "note_off"},
     {"from": "piano", "from_port": "audio_left", "to": "room", "to_port": "audio_left"},
     {"from": "piano", "from_port": "audio_right", "to": "room", "to_port": "audio_right"},
-    {"from": "room", "from_port": "audio_left", "to": "out", "to_port": "audio_left"},
-    {"from": "room", "from_port": "audio_right", "to": "out", "to_port": "audio_right"}
+    {"from": "room", "from_port": "audio_left", "to": "limit", "to_port": "audio_left"},
+    {"from": "room", "from_port": "audio_right", "to": "limit", "to_port": "audio_right"},
+    {"from": "limit", "from_port": "audio_left", "to": "out", "to_port": "audio_left"},
+    {"from": "limit", "from_port": "audio_right", "to": "out", "to_port": "audio_right"}
   ],
   "shown_controls": [
     {"module": "keys", "control": "note_on"},

@@ -55,8 +55,9 @@ the rest least: C to Am keeps C and E, and G rises to A (0 4 7 becomes 0 4 9).
 One voice per change is fugue.policy.musical-intent's rule; where it lands,
 fugue.policy.clean-audio's. A schedule plays once: write
 `control_scheduler.schedule` to continue it. Your write to a scheduled
-control lasts only until the scheduler's next entry. `divisi` makes no chords:
-it fans one line over `divisi.voice_count` voices.
+control lasts only until the scheduler's next entry. `divisi` holds
+only the chords a `note_player` plays: it fans one line over
+`divisi.voice_count` voices.
 
 ## What does not exist
 

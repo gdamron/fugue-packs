@@ -106,7 +106,8 @@
     { "name": "frequency", "to": "voices", "to_port": "frequency" },
     { "name": "gate", "to": "voices", "to_port": "gate" },
     { "name": "velocity", "to": "voices", "to_port": "velocity" },
-    { "name": "pedal", "to": "voices", "to_port": "pedal" }
+    { "name": "pedal", "to": "voices", "to_port": "pedal" },
+    { "name": "note_off", "to": "voices", "to_port": "note_off" }
   ],
   "outputs": [
     { "name": "audio", "from": "board", "from_port": "audio" }
