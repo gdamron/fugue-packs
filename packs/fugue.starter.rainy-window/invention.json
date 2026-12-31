@@ -2,6 +2,7 @@
   "version": "1.0.0",
   "title": "Rainy Window",
   "description": "Distant rain on the glass, slow swelling strings and a few soft bells. Calm music for reading or winding down.",
+  "picture": {"scene": "rain-on-glass"},
   "main_clock": "pace",
   "developments": [
     {
