@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "title": "A Piano to Play",
   "description": "A grand piano you play yourself, one note at a time, with the keys on screen or the letters on a computer keyboard. Play a melody, then build a piece around it.",
-  "keywords": ["play you", "let me play", "I can play", "play it myself", "play along", "jam", "improvise"],
+  "keywords": ["play you", "let me play", "play it myself", "play along", "jam", "improvise"],
   "main_clock": "clock",
   "developments": [
     {
