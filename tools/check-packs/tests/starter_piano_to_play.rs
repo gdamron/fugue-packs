@@ -1,25 +1,44 @@
 //! A Piano to Play, the starter piece in `fugue.starter.piano-to-play`:
 //! silent until somebody presses a key, then a piano that stays clean
-//! however it is played.
+//! however it is played. Generated tones stand in for the piano's
+//! recordings, which are never committed here.
 
-use std::path::{Path, PathBuf};
+mod piano_support;
+
+use std::fs;
+use std::path::Path;
+use std::sync::OnceLock;
 
 use fugue::rpc::{ControlTiming, ControlWhen};
 use fugue::{ControlValue, ControlWrite, RenderEngine};
 use serde_json::{json, Value};
 
+use piano_support::{read, repository_packs, stage};
+
 const RATE: u32 = 48_000;
+const STARTER: &str = "fugue.starter.piano-to-play";
+/// The stand-ins' peak. The loudest of the hard, fast playing below then
+/// peaks at 0.84, as it does with the real recordings.
+const STAND_INS: f64 = 0.56;
 /// Where the output starts to round off a peak, so nothing under it is bent.
 const KNEE: f32 = 0.95;
 
-fn packs() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packs")
+fn document() -> Value {
+    read(&repository_packs().join(STARTER).join("invention.json"))
 }
 
-fn document() -> Value {
-    let path = packs().join("fugue.starter.piano-to-play/invention.json");
-    let text = std::fs::read_to_string(&path).expect("the piece's document");
-    serde_json::from_str(&text).expect("JSON")
+/// Points this test binary's packages at the piece, its piano and the
+/// stand-ins, staged once in Cargo's scratch folder for integration tests.
+fn stage_packs() {
+    static STAGED: OnceLock<()> = OnceLock::new();
+    STAGED.get_or_init(|| {
+        let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("piano-to-play-packs");
+        if dir.exists() {
+            fs::remove_dir_all(&dir).expect("the last run's packs");
+        }
+        stage(&dir, STARTER, STAND_INS);
+        std::env::set_var("FUGUE_PACKS_DIR", &dir);
+    });
 }
 
 /// What is done by hand: when, on which module and control, and the value.
@@ -42,7 +61,7 @@ impl Hands {
 }
 
 fn piece() -> RenderEngine {
-    std::env::set_var("FUGUE_PACKS_DIR", packs());
+    stage_packs();
     let mut engine = RenderEngine::new(RATE);
     engine
         .load_json(&document().to_string())
@@ -108,11 +127,18 @@ fn it_waits_in_silence_for_a_key() {
 
 #[test]
 fn a_key_sounds_at_once_and_fades_once_it_is_let_go() {
-    let out = played(&mut piece(), Hands(Vec::new()).press(1.0, 1.0, 60), 6.0);
-    assert_eq!(peak(&out[..at(1.0)]), 0.0, "before the press");
-    assert!(peak(&out[at(1.0)..at(1.03)]) > 0.05, "within 30 ms of it");
-    assert!(peak(&out[at(1.5)..at(2.0)]) > 0.05, "while it is held");
-    assert!(peak(&out[at(5.0)..]) < 0.001, "three seconds after");
+    // Softly: the soft stand-in rings longest, as a soft note does.
+    let key = |held: f64| {
+        let softly = Hands(Vec::new()).set(0.1, "keys", "velocity", 0.1);
+        played(&mut piece(), softly.press(1.0, held, 60), 6.0)
+    };
+    let (held, tapped) = (key(1.0), key(0.1));
+    assert_eq!(peak(&held[..at(1.0)]), 0.0, "before the press");
+    assert!(peak(&held[at(1.0)..at(1.03)]) > 0.01, "within 30 ms of it");
+    let later = at(1.6)..at(2.0);
+    let (held_on, let_go) = (peak(&held[later.clone()]), peak(&tapped[later]));
+    assert!(held_on > 3.0 * let_go, "held {held_on}, let go {let_go}");
+    assert!(peak(&held[at(5.0)..]) < 0.001, "three seconds after");
 }
 
 /// An agent reads what was played, in beats, to build on it.

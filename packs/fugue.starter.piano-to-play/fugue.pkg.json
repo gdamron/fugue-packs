@@ -8,13 +8,13 @@
       "name": "fyūg"
     }
   ],
-  "description": "A piano you play yourself, one note at a time, with the keys on screen or the letters on a computer keyboard. Play a melody, then build a piece around it.",
+  "description": "A grand piano you play yourself, one note at a time, with the keys on screen or the letters on a computer keyboard. Play a melody, then build a piece around it.",
   "targets": [
     "external-agent",
     "in-graph-agent"
   ],
   "deps": [
-    "fugue.instruments.modeled-piano@=2026.12.0"
+    "fugue.instruments.piano@=2026.12.4"
   ],
   "entry": {
     "invention": "invention.json"

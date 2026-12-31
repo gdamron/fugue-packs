@@ -1,24 +1,23 @@
 {
   "version": "1.0.0",
   "title": "A Piano to Play",
-  "description": "A piano you play yourself, one note at a time, with the keys on screen or the letters on a computer keyboard. Play a melody, then build a piece around it.",
+  "description": "A grand piano you play yourself, one note at a time, with the keys on screen or the letters on a computer keyboard. Play a melody, then build a piece around it.",
   "main_clock": "clock",
   "developments": [
     {
       "name": "piano",
-      "ref": {"package": "fugue.instruments.modeled-piano", "version": "2026.12.0"}
+      "ref": {"package": "fugue.instruments.piano", "version": "2026.12.4"}
     }
   ],
   "modules": [
     {"id": "clock", "type": "clock", "name": "Clock", "config": {"bpm": 90}},
     {"id": "keys", "type": "note_player", "name": "Keys", "config": {"velocity": 0.8}},
     {"id": "piano", "type": "piano", "name": "Piano", "config": {"release": 0.3}},
-    {"id": "level", "type": "gain", "name": "Level", "config": {"decibels": 7}},
     {
       "id": "room",
       "type": "reverb",
       "name": "Room",
-      "config": {"room_size": 0.3, "decay": 0.2, "damping": 0.55, "wet": 0.18, "dry": 0.85}
+      "config": {"room_size": 0.3, "decay": 0.2, "damping": 0.55, "wet": 0.16, "dry": 0.75}
     },
     {"id": "out", "type": "dac", "name": "Output"}
   ],
@@ -26,14 +25,14 @@
     {"from": "keys", "from_port": "frequency", "to": "piano", "to_port": "frequency"},
     {"from": "keys", "from_port": "gate", "to": "piano", "to_port": "gate"},
     {"from": "keys", "from_port": "velocity", "to": "piano", "to_port": "velocity"},
-    {"from": "piano", "from_port": "audio", "to": "level", "to_port": "audio"},
-    {"from": "level", "from_port": "audio", "to": "room", "to_port": "audio_left"},
+    {"from": "piano", "from_port": "audio_left", "to": "room", "to_port": "audio_left"},
+    {"from": "piano", "from_port": "audio_right", "to": "room", "to_port": "audio_right"},
     {"from": "room", "from_port": "audio_left", "to": "out", "to_port": "audio_left"},
     {"from": "room", "from_port": "audio_right", "to": "out", "to_port": "audio_right"}
   ],
   "shown_controls": [
     {"module": "keys", "control": "note_on"},
-    {"module": "keys", "control": "velocity", "label": "Touch", "range": {"min": 0.2, "max": 1}},
-    {"module": "room", "control": "wet", "label": "Space", "range": {"min": 0, "max": 0.4}}
+    {"module": "keys", "control": "velocity", "label": "Touch", "range": {"min": 0.2, "max": 0.9}},
+    {"module": "room", "control": "wet", "label": "Space", "range": {"min": 0, "max": 0.35}}
   ]
 }
