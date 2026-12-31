@@ -727,7 +727,7 @@ dependencies = [
 [[package]]
 name = "fugue"
 version = "2026.12.1"
-source = "git+https://github.com/gdamron/fugue.git?rev=9b73945318ffa7d4f3ad7be68f3f73ecad0413fa#9b73945318ffa7d4f3ad7be68f3f73ecad0413fa"
+source = "git+https://github.com/gdamron/fugue.git?rev=a90597c556b2c1197a56254ecc9b9b2686bed23c#a90597c556b2c1197a56254ecc9b9b2686bed23c"
 dependencies = [
  "boa_engine",
  "claxon",
